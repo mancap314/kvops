@@ -1,0 +1,36 @@
+{"type":"header","version":1,"scenario":"full_chaos","scenario_id":5,"seed":42,"agent":"grok-4.7"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Eliminate prefill-decode interference for P0 TPOT SLO"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Dedicate GPU0 to prefill pool"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":1,"ok":true,"reason":"Second prefill GPU for long P1/P2 prompts"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Decode pool for token generation without prefill stalls"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Decode pool GPU3"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":4,"arg1":2,"ok":true,"reason":"Decode pool GPU4"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":5,"arg1":2,"ok":true,"reason":"Decode pool GPU5"}
+{"type":"action","tick":0,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":4096,"ok":true,"reason":"Larger prefill chunks on dedicated prefill GPU for TTFT"}
+{"type":"action","tick":0,"action":"SET_BATCH_CAP","action_id":3,"arg0":1,"arg1":4096,"ok":true,"reason":"Larger prefill chunks on second prefill GPU"}
+{"type":"action","tick":60,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":5,"arg1":2,"ok":true,"reason":"GPU5 KV free is 0; move heaviest decode to cooler GPU2"}
+{"type":"action","tick":100,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":4,"ok":true,"reason":"GPU3 nearly full (3 free KV); shift heaviest decode to GPU4"}
+{"type":"action","tick":240,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":5,"arg1":2,"ok":true,"reason":"GPU5 at 111 active and 0 free; rebalance onto GPU2"}
+{"type":"action","tick":320,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"OOM preemption and decode KV >75% on all decode GPUs; shed P2 to protect P0/P1"}
+{"type":"action","tick":320,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":1024,"ok":true,"reason":"Smaller prefill chunks so P0 TTFT is not blocked behind huge chunks"}
+{"type":"action","tick":320,"action":"SET_BATCH_CAP","action_id":3,"arg0":1,"arg1":1024,"ok":true,"reason":"Interleave P0 prefills; TTFT p95 already 550ms over 400 SLO"}
+{"type":"action","tick":380,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":2,"ok":true,"reason":"Move heaviest decode off thermally throttled GPU3 (TPOT 57.5) onto GPU2 with 49 free blocks"}
+{"type":"action","tick":420,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"KV pressure eased well below 75%; stop dropping P2 so SLO and throughput recover"}
+{"type":"action","tick":420,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":3,"ok":true,"reason":"GPU3 thermal throttle spikes TPOT over 55ms; drain until it recovers"}
+{"type":"action","tick":420,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":4096,"ok":true,"reason":"Restore larger prefill chunks to cut long-prompt TTFT now that queue is healthy"}
+{"type":"action","tick":420,"action":"SET_BATCH_CAP","action_id":3,"arg0":1,"arg1":4096,"ok":true,"reason":"Match prefill chunk cap on GPU1 for faster P1 TTFT"}
+{"type":"action","tick":420,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":5,"ok":true,"reason":"Shift heaviest decode off throttled GPU3 onto GPU5 with free KV"}
+{"type":"action","tick":500,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Mass OOM preemptions including P1; shed P2 immediately to stop KV exhaustion"}
+{"type":"action","tick":500,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Restore decode capacity; GPU3 idle while other decode GPUs are OOMing"}
+{"type":"action","tick":500,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":3,"ok":true,"reason":"GPU2 has 0 free KV and 10 decodes; move heaviest to GPU3 which has headroom"}
+{"type":"action","tick":540,"action":"REBOOT_NODE","action_id":7,"arg0":1,"arg1":0,"ok":true,"reason":"GPU1 Xid 48 ECC crash will not self-recover; restore prefill capacity immediately"}
+{"type":"action","tick":540,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":4,"ok":true,"reason":"Get decode off throttled GPU3 (TPOT 57.5) onto healthy GPU4 with 52 free blocks"}
+{"type":"action","tick":730,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":2,"ok":true,"reason":"Prefill queue idle while decode KV is saturated; add a 5th decode GPU for headroom so we can stop shedding"}
+{"type":"action","tick":730,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":5,"arg1":0,"ok":true,"reason":"GPU5 has 0 free KV; shift heaviest decode onto newly added decode GPU0"}
+{"type":"action","tick":770,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":0,"arg1":2,"ok":true,"reason":"Clear decode reqs off GPU0 so it can return to prefill pool"}
+{"type":"action","tick":770,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":0,"arg1":2,"ok":true,"reason":"Continue clearing GPU0 decode load before role restore"}
+{"type":"action","tick":770,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":0,"arg1":3,"ok":true,"reason":"Spread remaining GPU0 decodes onto cool GPU3"}
+{"type":"action","tick":770,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":0,"arg1":2,"ok":true,"reason":"Move remaining heavy decode off GPU0 before restoring prefill role"}
+{"type":"action","tick":770,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Restore second prefill GPU; single prefill has TTFT p95 at 900ms"}
+{"type":"action","tick":770,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"Decode KV well under 75% and prefill restored; stop P2 drops so SLO can recover"}
+{"type":"summary","ticks":1600,"score":687.55,"slo_pct":82.97,"completed":1174,"dropped":83,"timed_out":70,"preemptions":1139,"p95_ttft_ms":1650.0,"p95_tpot_ms":42.0,"prefix_hit_pct":22.61,"throughput_tok_s":678.47,"cost_per_1m_out_usd":6.14}

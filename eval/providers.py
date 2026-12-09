@@ -110,6 +110,7 @@ class BaseProvider:
 OPENAI_PRESETS: dict[str, tuple[str, str | None, str]] = {
     "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY", "gpt-4o-mini"),
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY", "gemini-3.5-flash-lite"),
+    "grok": ("https://api.x.ai/v1", "XAI_API_KEY", "grok-4.7"),
     "qwen": (
         os.environ.get("DASHSCOPE_BASE_URL", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"),
         "DASHSCOPE_API_KEY",
@@ -134,7 +135,12 @@ class OpenAICompatProvider(BaseProvider):
         super().__init__(model or default_model, system_prompt, mcp_tools)
         self.provider_name = provider_name
         self.base_url = (base_url or preset_url).rstrip("/")
-        self.api_key = api_key or (os.environ.get(env_var, "") if env_var else "local-no-key")
+        if api_key:
+            self.api_key = api_key
+        elif provider_name == "grok":
+            self.api_key = os.environ.get("XAI_GROK_KEY") or os.environ.get("XAI_API_KEY", "")
+        else:
+            self.api_key = os.environ.get(env_var, "") if env_var else "local-no-key"
         if env_var and not self.api_key:
             raise RuntimeError(f"Missing API key: set {env_var} environment variable")
 
@@ -151,7 +157,30 @@ class OpenAICompatProvider(BaseProvider):
             for t in mcp_tools
         ]
 
+    def _compact_old_telemetry(self) -> None:
+        if len(self.messages) <= 8:
+            return
+        for msg in self.messages[1:-5]:
+            if msg.get("role") == "tool" and isinstance(msg.get("content"), str) and len(msg["content"]) > 350:
+                try:
+                    d = json.loads(msg["content"])
+                    tel = d.get("telemetry", d)
+                    m = tel.get("metrics", {})
+                    msg["content"] = json.dumps(
+                        {
+                            "compacted": True,
+                            "tick": tel.get("tick"),
+                            "score": m.get("score"),
+                            "slo_pct": m.get("slo_pct"),
+                            "preemptions": m.get("preemptions"),
+                            "applied": d.get("applied"),
+                        }
+                    )
+                except Exception:
+                    pass
+
     def build_payload(self) -> dict[str, Any]:
+        self._compact_old_telemetry()
         return {
             "model": self.model,
             "messages": self.messages,

@@ -1,0 +1,30 @@
+{
+  "scenario": "xid_node_death",
+  "seed": 42,
+  "provider": "grok",
+  "model": "grok-4.7",
+  "agent": "grok-4.7",
+  "replay_path": "eval/results/grok-4.7/xid_node_death_seed42.jsonl",
+  "metrics": {
+    "score": 816.8,
+    "slo_pct": 92.5,
+    "p95_ttft_ms": 300,
+    "p95_tpot_ms": 52,
+    "prefix_hit_pct": 45.3,
+    "throughput_tok_s": 459.1,
+    "cost_per_1m_out_usd": 6.05,
+    "completed": 594,
+    "dropped": 43,
+    "timed_out": 0,
+    "preemptions": 2,
+    "oom_events": 2,
+    "actions_taken": 22
+  },
+  "llm_turns": 20,
+  "tool_calls": 34,
+  "input_tokens": 216199,
+  "output_tokens": 1353,
+  "cached_tokens": 84864,
+  "wall_time_s": 119.122,
+  "verified": true
+}

@@ -1,0 +1,38 @@
+{"type":"header","version":1,"scenario":"pd_interference","scenario_id":2,"seed":42,"agent":"grok-4.7"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Eliminate prefill-decode interference by separating prefill and decode planes"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Single dedicated prefill GPU for long prompts without stalling decode"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Decode pool for tight CHAT TPOT"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Decode pool for tight CHAT TPOT"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Decode pool for tight CHAT TPOT"}
+{"type":"action","tick":0,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":4096,"ok":true,"reason":"Raise prefill chunk cap so long AGENT prompts clear TTFT faster"}
+{"type":"action","tick":140,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":1,"ok":true,"reason":"Prefill queue saturated and TTFT rising; second prefill GPU restores headroom"}
+{"type":"action","tick":140,"action":"SET_BATCH_CAP","action_id":3,"arg0":2,"arg1":4096,"ok":true,"reason":"Match prefill chunk size so long prompts drain quickly"}
+{"type":"action","tick":220,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode KV >75% with an OOM preemption; shed huge unique P2 prompts to protect CHAT/AGENT"}
+{"type":"action","tick":220,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":1536,"ok":true,"reason":"4096-token chunks can allocate an entire 256-block GPU and OOM decode on handoff"}
+{"type":"action","tick":220,"action":"SET_BATCH_CAP","action_id":3,"arg0":2,"arg1":1536,"ok":true,"reason":"Same chunk-cap reduction on second prefill GPU"}
+{"type":"action","tick":220,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"Prefix hit is ~10% and cache is polluted by unique prompts; free blocks for reusable prefixes"}
+{"type":"action","tick":220,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"Free polluted prefix cache on saturated prefill GPU 2"}
+{"type":"action","tick":220,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Stranded decode on prefill GPU 2 is at 230ms TPOT; stop co-located prefill interference"}
+{"type":"action","tick":220,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"Free residual cached blocks on OOM'd decode GPU 3"}
+{"type":"action","tick":220,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":2,"ok":true,"reason":"Rebalance hottest decode GPU (15 reqs, prior OOM) onto GPU 2 which has free KV"}
+{"type":"action","tick":280,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"Prefill GPU has 0 free KV; polluted cache is stalling new prefills and blowing TTFT"}
+{"type":"action","tick":280,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"Decode GPU 2 has 0 free and 4 recent OOMs; drop unused cache to stop preemptions"}
+{"type":"action","tick":280,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":3072,"ok":true,"reason":"Long AGENT prompts need larger prefill chunks to recover TTFT now that KV headroom exists"}
+{"type":"action","tick":340,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"KV pressure has cleared; shedding P2 is counting as drops and dragging SLO. Resume all priorities."}
+{"type":"action","tick":380,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"Prefill cache is 215/256 with only 13% hits; free KV so queued prefills can allocate"}
+{"type":"action","tick":380,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":1024,"ok":true,"reason":"Smaller chunks let short CHAT prefills interleave ahead of long AGENT/BATCH chunks"}
+{"type":"action","tick":380,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":1,"ok":true,"reason":"Drain GPU 3 decode so it can become a second prefill worker"}
+{"type":"action","tick":380,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":1,"ok":true,"reason":"Continue draining GPU 3 decode onto GPU 1 which has free KV"}
+{"type":"action","tick":410,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":1,"ok":true,"reason":"Prefill backlog of 15 is blowing TTFT; second prefill GPU doubles admission capacity"}
+{"type":"action","tick":410,"action":"SET_BATCH_CAP","action_id":3,"arg0":3,"arg1":2048,"ok":true,"reason":"Drain long prompts faster on the new prefill GPU"}
+{"type":"action","tick":410,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":2048,"ok":true,"reason":"1024-token chunks left the prefill GPU underutilized while the queue grew"}
+{"type":"action","tick":410,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"Decode GPU 2 has only 29 free blocks; drop cold cache before the prefill backlog lands as decode KV"}
+{"type":"action","tick":410,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":1,"ok":true,"reason":"Move stranded decode off the new prefill GPU to avoid TPOT interference"}
+{"type":"action","tick":410,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":2,"ok":true,"reason":"Clear remaining decode off prefill GPU 3 onto GPU 2 which has 172 free blocks"}
+{"type":"action","tick":410,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"Free GPU 3 cache so it can accept prefill KV immediately instead of sitting on cold blocks"}
+{"type":"action","tick":470,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode KV at 88% with prior OOMs; shed unique P2 prompts until decode drains below 70%"}
+{"type":"action","tick":470,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"Emergency free ~21 cached blocks on decode GPU 1 (only 9 free) to avoid OOM"}
+{"type":"action","tick":470,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"Emergency free cached blocks on decode GPU 2 (only 15 free) to avoid OOM"}
+{"type":"action","tick":470,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"Prefill GPU 3 has 1 free block and 9 queued prefills; free cache so it can finish the backlog"}
+{"type":"action","tick":470,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":1,"ok":true,"reason":"Remove the last decode request from prefill GPU 3; its TPOT is 230ms"}
+{"type":"summary","ticks":1200,"score":644.11,"slo_pct":75.23,"completed":593,"dropped":158,"timed_out":0,"preemptions":25,"p95_ttft_ms":2250.0,"p95_tpot_ms":41.0,"prefix_hit_pct":18.77,"throughput_tok_s":490.77,"cost_per_1m_out_usd":5.66}

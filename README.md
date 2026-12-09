@@ -26,23 +26,25 @@ Every single leaderboard score is **bit-exact reproducible** across x86-64 GCC a
 
 ## Verified Leaderboard (`seed=42`)
 
-All 30 replays below live in [`eval/results/`](eval/results) and are independently verified by [`./kvops replay`](src/cli.c). Full machine-readable data: [`eval/LEADERBOARD.md`](eval/LEADERBOARD.md) · [`eval/leaderboard.json`](eval/leaderboard.json).
+All 36 replays below live in [`eval/results/`](eval/results) and are independently verified by [`./kvops replay`](src/cli.c). Full machine-readable data: [`eval/LEADERBOARD.md`](eval/LEADERBOARD.md) · [`eval/leaderboard.json`](eval/leaderboard.json).
 
 | Rank | Operator / Agent | Coverage | Mean Score | Mean SLO | `steady_mixed` | `agent_burst` | `pd_interference` | `kv_oom_cascade` | `xid_node_death` | `full_chaos` | Verified |
 |---:|---|:---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
 | 1 | `adaptive-v2` *(SRE code via MCP)* | 6/6 | **732.5** | 81.5% | 858.9 | 637.8 | 646.4 | 687.8 | **849.0** | 715.0 | ✅ |
-| 2 | **`gemini-3.5-flash-lite`** | 6/6 | **718.8** | **81.1%** | **858.9** | 567.2 | **786.5** | **692.6** | 728.2 | **679.2** | ✅ |
-| 3 | **`claude-sonnet-4-6`** | 6/6 | **704.6** | **79.1%** | 821.5 | **658.7** | 670.4 | 596.7 | **802.9** | 677.5 | ✅ |
+| 2 | **`gemini-3.5-flash-lite`** | 6/6 | **718.8** | **81.1%** | **858.9** | 567.2 | **786.5** | **692.6** | 728.2 | 679.2 | ✅ |
+| 3 | **`claude-sonnet-4-6`** | 6/6 | **704.6** | **79.1%** | 821.5 | **658.7** | 670.4 | 596.7 | 802.9 | 677.5 | ✅ |
 | 4 | `heuristic-v1` *(baseline)* | 6/6 | **679.4** | 73.7% | **868.9** | 434.5 | **831.1** | 402.5 | 816.3 | **723.2** | ✅ |
-| 5 | `naive-baseline` *(round-robin)* | 6/6 | **321.9** | 32.3% | 858.0 | 192.8 | 192.9 | 98.0 | 387.5 | 202.2 | ✅ |
+| 5 | **`grok-4.7`** | 6/6 | **679.1** | **75.7%** | 854.5 | 446.6 | 644.1 | 625.1 | **816.8** | **687.5** | ✅ |
+| 6 | `naive-baseline` *(round-robin)* | 6/6 | **321.9** | 32.3% | 858.0 | 192.8 | 192.9 | 98.0 | 387.5 | 202.2 | ✅ |
 
-### Empirical Findings (Claude Sonnet 4.6 vs. Gemini 3.5 Flash-Lite)
+### Empirical Findings (3-Way Frontier Showdown: Gemini vs. Claude vs. Grok)
 
-* **Zero-shot LLMs beat a hand-written heuristic SRE:** Both frontier models crushed `naive-baseline` by **~+390–400 points** and beat `heuristic-v1` (`679.4`) purely via MCP tool calls.
-* **Opposite SRE personalities:**
-  * **`claude-sonnet-4-6`** acted as a hyper-engaged incident commander — beating **everyone (including `adaptive-v2`)** on `agent_burst` (**658.7** vs. Gemini's `567.2`, cutting preemptions `590 → 77`) and crushing Gemini on `xid_node_death` (**802.9**, `0` preemptions, `35ms` P95 TPOT vs. `728.2`). However, Claude exhibited strong **"action bias"**: it frequently micro-managed prefix evictions and spent multiple turns per timestamp, hitting turn budgets early in `full_chaos` (49 actions vs. Gemini's 12).
-  * **`gemini-3.5-flash-lite`** acted as a calm, token-frugal minimalist — winning `pd_interference` (**786.5** vs. `670.4`), `kv_oom_cascade` (**692.6** vs. `596.7`, only `2` preemptions), and `steady_mixed` (**858.9**, `100%` SLO) while using **~10× fewer total tokens** across the 6 scenarios (~292K vs. ~2.8M).
-* **Prompt caching & telemetry compaction mattered immediately:** Enabling Anthropic `cache_control: {"type": "ephemeral"}` + sliding-window compaction of older telemetry payloads in [`eval/providers.py`](eval/providers.py) cut Claude's per-scenario input tokens by **~6.7×** (`1.27M → ~190K`).
+Every frontier lab **won at least one major incident scenario** — and all three beat `naive-baseline` (`321.9`) by **+357 to +397 points** purely through zero-shot MCP tool calls:
+
+* **`gemini-3.5-flash-lite` (718.8 mean, #1 LLM):** Calm, token-frugal minimalist — won `steady_mixed` (**858.9**, `100%` SLO), `pd_interference` (**786.5**), and `kv_oom_cascade` (**692.6**, only `2` preemptions) while using **~6×–10× fewer total tokens** (~292K vs. ~1.78M Grok / ~2.8M Claude).
+* **`claude-sonnet-4-6` (704.6 mean, #2 LLM):** Aggressive, hands-on incident commander — beat **everyone (including `adaptive-v2`)** on `agent_burst` (**658.7** vs. Gemini `567.2` / Grok `446.6`), cutting preemptions down to `77`. Showed strong *"action bias"* on calmer workloads (micro-managing prefix evictions and hitting turn budgets early in `full_chaos`).
+* **`grok-4.7` (679.1 mean, #3 LLM):** Strongest crisis responder — **beat both Claude and Gemini** on **`xid_node_death` (`816.8`, `92.5%` SLO, `2` preemptions)** AND on the 6-GPU boss scenario **`full_chaos` (`687.5`, `83.0%` SLO)**, while also outscoring Claude on `steady_mixed` (`854.5`) and `kv_oom_cascade` (`625.1`), pulled down in the mean solely by a rough `agent_burst` (`446.6`).
+* **Prompt caching & telemetry compaction mattered immediately:** Enabling Anthropic `cache_control: {"type": "ephemeral"}` + sliding-window compaction of older telemetry payloads in [`eval/providers.py`](eval/providers.py) cut per-scenario input tokens by **~6.7×** (`1.27M → ~190K`).
 
 ---
 
@@ -72,8 +74,9 @@ make test         # Runs all 4 suites: C11 invariants, MCP E2E, WASM parity, Eva
 ### 2. Verify Any Recorded Replay Bit-Exact
 
 ```bash
-./kvops replay eval/results/claude-sonnet-4-6/xid_node_death_seed42.jsonl
+./kvops replay eval/results/claude-sonnet-4-6/agent_burst_seed42.jsonl
 ./kvops replay eval/results/gemini-3.5-flash-lite/kv_oom_cascade_seed42.jsonl
+./kvops replay eval/results/grok-4.7/full_chaos_seed42.jsonl
 ```
 
 ### 3. Benchmark Any LLM via MCP (Zero `pip install` Required)
@@ -86,6 +89,9 @@ GEMINI_API_KEY=... python3 eval/run_agent.py --provider gemini --model gemini-3.
 
 # Anthropic Claude (with prompt caching + telemetry compaction)
 ANTHROPIC_API_KEY=... python3 eval/run_agent.py --provider anthropic --model claude-sonnet-4-6 --scenario all
+
+# xAI Grok
+XAI_API_KEY=... python3 eval/run_agent.py --provider grok --model grok-4.7 --scenario all
 
 # Alibaba Qwen (DashScope)
 DASHSCOPE_API_KEY=... python3 eval/run_agent.py --provider qwen --model qwen-plus --scenario all

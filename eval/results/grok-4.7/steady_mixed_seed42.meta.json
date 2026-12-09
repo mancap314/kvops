@@ -1,0 +1,30 @@
+{
+  "scenario": "steady_mixed",
+  "seed": 42,
+  "provider": "grok",
+  "model": "grok-4.7",
+  "agent": "grok-4.7",
+  "replay_path": "eval/results/grok-4.7/steady_mixed_seed42.jsonl",
+  "metrics": {
+    "score": 854.4,
+    "slo_pct": 99.3,
+    "p95_ttft_ms": 350,
+    "p95_tpot_ms": 34,
+    "prefix_hit_pct": 39.0,
+    "throughput_tok_s": 432.9,
+    "cost_per_1m_out_usd": 6.42,
+    "completed": 537,
+    "dropped": 4,
+    "timed_out": 0,
+    "preemptions": 0,
+    "oom_events": 0,
+    "actions_taken": 7
+  },
+  "llm_turns": 10,
+  "tool_calls": 16,
+  "input_tokens": 88683,
+  "output_tokens": 522,
+  "cached_tokens": 24960,
+  "wall_time_s": 73.99,
+  "verified": true
+}

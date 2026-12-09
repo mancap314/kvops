@@ -1,0 +1,30 @@
+{
+  "scenario": "pd_interference",
+  "seed": 42,
+  "provider": "grok",
+  "model": "grok-4.7",
+  "agent": "grok-4.7",
+  "replay_path": "eval/results/grok-4.7/pd_interference_seed42.jsonl",
+  "metrics": {
+    "score": 644.1,
+    "slo_pct": 75.2,
+    "p95_ttft_ms": 2250,
+    "p95_tpot_ms": 41,
+    "prefix_hit_pct": 18.8,
+    "throughput_tok_s": 490.8,
+    "cost_per_1m_out_usd": 5.66,
+    "completed": 593,
+    "dropped": 158,
+    "timed_out": 0,
+    "preemptions": 25,
+    "oom_events": 94,
+    "actions_taken": 36
+  },
+  "llm_turns": 20,
+  "tool_calls": 46,
+  "input_tokens": 276043,
+  "output_tokens": 1996,
+  "cached_tokens": 89472,
+  "wall_time_s": 210.016,
+  "verified": true
+}

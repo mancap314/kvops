@@ -1,0 +1,9 @@
+{"type":"header","version":1,"scenario":"steady_mixed","scenario_id":0,"seed":42,"agent":"grok-4.7"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Eliminate prefill-decode interference that spikes chat TPOT on hybrid GPUs"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Single prefill GPU concentrates the 4 agent repo prefixes for cache affinity"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Dedicated decode capacity to protect P0 TPOT SLO"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Dedicated decode capacity to protect P0 TPOT SLO"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Dedicated decode capacity to protect P0 TPOT SLO"}
+{"type":"action","tick":0,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":4096,"ok":true,"reason":"Raise prefill chunk cap on dedicated prefill GPU for agent/batch TTFT throughput"}
+{"type":"action","tick":1080,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Prefill is saturated and p95 TTFT is climbing toward the 400ms chat SLO; shed unique batch prompts to protect P0/P1"}
+{"type":"summary","ticks":1200,"score":854.45,"slo_pct":99.26,"completed":537,"dropped":4,"timed_out":0,"preemptions":0,"p95_ttft_ms":350.0,"p95_tpot_ms":34.0,"prefix_hit_pct":39.01,"throughput_tok_s":432.87,"cost_per_1m_out_usd":6.42}

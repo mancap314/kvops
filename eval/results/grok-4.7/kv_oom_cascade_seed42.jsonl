@@ -1,0 +1,43 @@
+{"type":"header","version":1,"scenario":"kv_oom_cascade","scenario_id":3,"seed":42,"agent":"grok-4.7"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Separate prefill and decode so heavy prefill chunks cannot stall P0 TPOT."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Single dedicated prefill GPU; keep three GPUs for KV/decode capacity against OOM cascade."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Decode pool for KV-resident requests."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Decode pool for KV-resident requests."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Decode pool for KV-resident requests."}
+{"type":"action","tick":0,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":4096,"ok":true,"reason":"Larger prefill chunks on the dedicated prefill GPU to protect TTFT without decode interference."}
+{"type":"action","tick":60,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode KV on GPU 2 is 110/128 with zero free blocks; shed batch to stop the OOM cascade."}
+{"type":"action","tick":60,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":1,"ok":false,"reason":"Move the largest KV resident off the hottest decode GPU onto GPU 1 which still has free blocks."}
+{"type":"action","tick":60,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":8192,"ok":true,"reason":"Prefill is saturated and p95 TTFT is 450ms; larger chunks on the dedicated prefill GPU should cut queueing."}
+{"type":"action","tick":60,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"Free cached blocks on GPU 1 so it can accept a migration from the saturated decode GPU."}
+{"type":"action","tick":60,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"Free cached blocks on GPU 3 as a second migration target."}
+{"type":"action","tick":60,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"Prefill GPU has zero free KV; reclaim prefix cache so new prefills are not blocked and TTFT can recover."}
+{"type":"action","tick":60,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":3,"ok":true,"reason":"GPU 2 is at 110/128 active KV with no free blocks; GPU 3 has 55 free after prefix eviction."}
+{"type":"action","tick":60,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"Reclaim GPU 2's remaining cached blocks so incoming decode has headroom."}
+{"type":"action","tick":120,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"Prefill GPU has only 3 free KV blocks and a queue of 4; reclaim cache so prefills can allocate and TTFT can recover."}
+{"type":"action","tick":120,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"Hottest decode GPU has 100 active and 0 free after taking the migrated sequence; reclaim cache before the next OOM."}
+{"type":"action","tick":120,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 already OOMed once and has only 8 free blocks; restore headroom."}
+{"type":"action","tick":120,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"Clear GPU 2 cache so it can accept a migration off GPU 3."}
+{"type":"action","tick":120,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":2,"ok":true,"reason":"GPU 3 still holds 100 active KV blocks; GPU 2 has 62 free after cache eviction."}
+{"type":"action","tick":160,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":512,"ok":true,"reason":"8192-token chunks monopolize the only prefill GPU and pushed p95 TTFT to 950ms; smaller chunks let P0 interleave."}
+{"type":"action","tick":160,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"Prefill GPU is at 0 free KV again, which stalls allocation and TTFT."}
+{"type":"action","tick":160,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"Free GPU 3 cached blocks so it can take KV off GPU 1, which is at 119/128 active."}
+{"type":"action","tick":160,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":1,"arg1":3,"ok":false,"reason":"GPU 1 is at 93% active KV and already OOMed once; GPU 3 has 58 free blocks."}
+{"type":"action","tick":200,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"GPU 2 has only 18 free blocks; cached prefixes are blocking KV handoff from prefill and inflating TTFT."}
+{"type":"action","tick":200,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"GPU 3 has only 6 free blocks; reclaim cache so decode can accept new sequences without OOM."}
+{"type":"action","tick":200,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":2048,"ok":true,"reason":"512-token chunks under-utilize prefill once KV handoff is unblocked; 2048 balances P0 interleaving and drain rate."}
+{"type":"action","tick":250,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"GPU 3 has 0 free KV; reclaim 51 cached blocks before the next handoff OOMs."}
+{"type":"action","tick":250,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 has only 19 free blocks, less than recent sequence sizes; reclaim cache before the next KV handoff OOMs."}
+{"type":"action","tick":290,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"GPU 2 has only 7 free blocks; a KV handoff would stall TTFT or OOM."}
+{"type":"action","tick":290,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"GPU 3 has only 19 free blocks, below recent sequence sizes."}
+{"type":"action","tick":290,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 has only 23 free blocks; clear cache so at least one decode GPU can absorb a full handoff."}
+{"type":"action","tick":290,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"Prefill GPU has only 6 free KV blocks; a cache miss cannot allocate and will rebuild the TTFT queue."}
+{"type":"action","tick":350,"action":"SET_LOAD_SHED","action_id":4,"arg0":2,"arg1":0,"ok":true,"reason":"P1 long contexts are filling KV and the single prefill queue; admit only P0 until TTFT and free blocks recover."}
+{"type":"action","tick":350,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"Prefill has 0 free KV and 4 queued; reclaim cache so admitted work can allocate and drain."}
+{"type":"action","tick":350,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 is at 102 active and 0 free; make room for in-flight KV handoffs."}
+{"type":"action","tick":350,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"GPU 2 has 3 free blocks; reclaim cache before the next handoff OOMs."}
+{"type":"action","tick":350,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"GPU 3 has 4 free blocks; reclaim cache before the next handoff OOMs."}
+{"type":"action","tick":350,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":1,"arg1":2,"ok":true,"reason":"GPU 1 is at 80% active KV with only 26 free; shift the largest sequence to GPU 2."}
+{"type":"action","tick":350,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":1024,"ok":true,"reason":"Keep prefill chunks small enough that remaining long prefills cannot block P0 TTFT."}
+{"type":"action","tick":390,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"CHAT_ONLY is dropping P1 and hurting SLO/throughput; keep shedding only batch while adding prefill capacity."}
+{"type":"action","tick":390,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":3,"ok":true,"reason":"Clear decode work off GPU 2 so it can become a second prefill GPU."}
+{"type":"summary","ticks":1200,"score":625.11,"slo_pct":65.53,"completed":610,"dropped":237,"timed_out":0,"preemptions":6,"p95_ttft_ms":2250.0,"p95_tpot_ms":36.0,"prefix_hit_pct":43.78,"throughput_tok_s":455.08,"cost_per_1m_out_usd":6.10}

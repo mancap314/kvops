@@ -88,7 +88,7 @@ def build_provider(
         return GeminiProvider(model, SYSTEM_PROMPT, runtime_tools, base_url=base_url)
     if provider_name == "anthropic":
         return AnthropicProvider(model, SYSTEM_PROMPT, runtime_tools, base_url=base_url)
-    if provider_name in ("openai", "gemini", "qwen", "openrouter", "local"):
+    if provider_name in ("openai", "gemini", "grok", "qwen", "openrouter", "local"):
         return OpenAICompatProvider(provider_name, model, SYSTEM_PROMPT, runtime_tools, base_url=base_url)
     raise ValueError(f"Unsupported provider: {provider_name}")
 
@@ -265,7 +265,7 @@ def main() -> int:
     parser.add_argument(
         "--provider",
         required=True,
-        choices=["adaptive", "gemini", "gemini-native", "qwen", "openai", "openrouter", "local", "anthropic"],
+        choices=["adaptive", "gemini", "gemini-native", "grok", "qwen", "openai", "openrouter", "local", "anthropic"],
     )
     parser.add_argument("--model", default=None, help="Model ID (e.g. gemini-2.5-flash, qwen-plus, claude-sonnet-4-20250514)")
     parser.add_argument("--base-url", default=None, help="Override API base URL (e.g. DashScope CN or local llama-server)")

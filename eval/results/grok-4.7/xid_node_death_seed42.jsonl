@@ -1,0 +1,25 @@
+{"type":"header","version":1,"scenario":"xid_node_death","scenario_id":4,"seed":42,"agent":"grok-4.7"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Separate prefill from decode so heavy prefill cannot stall P0 chat TPOT."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Two prefill GPUs so one Xid death cannot leave zero healthy prefill."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":1,"ok":true,"reason":"Second prefill GPU for redundancy and long-prompt throughput."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Dedicated decode pool for P0 TPOT."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Second decode GPU to absorb KV and keep headroom."}
+{"type":"action","tick":0,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":4096,"ok":true,"reason":"Larger prefill chunks on dedicated prefill GPU improve TTFT without decode interference."}
+{"type":"action","tick":0,"action":"SET_BATCH_CAP","action_id":3,"arg0":1,"arg1":4096,"ok":true,"reason":"Match prefill chunk cap on the second prefill GPU."}
+{"type":"action","tick":220,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode GPUs at ~68-77% active KV and p95 TPOT 54ms; shed batch to protect P0 chat."}
+{"type":"action","tick":280,"action":"REBOOT_NODE","action_id":7,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 Xid 79 crash will not self-recover; reboot immediately to restore prefill capacity."}
+{"type":"action","tick":280,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":3,"ok":true,"reason":"GPU 2 decode is at 97% active KV; shift heaviest request to GPU 3 which has free blocks."}
+{"type":"action","tick":320,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Rebooted GPU has cold cache; use it as decode so prefixes stay on GPU 0 and KV headroom grows."}
+{"type":"action","tick":320,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"Three decode GPUs have ample free KV and instantaneous TPOT is 34ms; resume P2 for throughput."}
+{"type":"action","tick":380,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"P2 unique prefills pin the single prefill GPU and hold p95 TTFT at the 400ms chat cliff; shed them."}
+{"type":"action","tick":380,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":2048,"ok":true,"reason":"Smaller prefill chunks let chat requests interleave instead of waiting behind long prefills."}
+{"type":"action","tick":460,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"Decode active KV is only 17-26% and prefill util is 25%; resume P2 to stop shed drops and raise throughput."}
+{"type":"action","tick":560,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode KV is filling and GPU 2 is thermally throttled; stop P2 admissions."}
+{"type":"action","tick":560,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":3,"ok":true,"reason":"Keep new decode off the throttled GPU until it returns to full speed."}
+{"type":"action","tick":560,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":1,"ok":true,"reason":"Move hottest decode off throttled GPU 2 onto GPU 1 which has lower active KV."}
+{"type":"action","tick":560,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":1,"ok":true,"reason":"Shift a second heavy decode off the throttled GPU to protect chat TPOT."}
+{"type":"action","tick":580,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":1,"ok":true,"reason":"Clear remaining decode off throttled GPU 2; only 8 active KV so GPU 1 can absorb it."}
+{"type":"action","tick":580,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":1,"ok":true,"reason":"Continue draining throttled GPU so chat decode is not stuck at 60% speed."}
+{"type":"action","tick":580,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":1,"ok":true,"reason":"Move another small decode off the throttled GPU."}
+{"type":"action","tick":580,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":1,"ok":false,"reason":"Finish evacuating decode from thermally throttled GPU 2."}
+{"type":"summary","ticks":1200,"score":816.81,"slo_pct":92.46,"completed":594,"dropped":43,"timed_out":0,"preemptions":2,"p95_ttft_ms":300.0,"p95_tpot_ms":52.0,"prefix_hit_pct":45.27,"throughput_tok_s":459.07,"cost_per_1m_out_usd":6.05}

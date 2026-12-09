@@ -337,6 +337,88 @@
       }
     },
     {
+      "agent": "grok-4.7",
+      "mean_score": 679.1,
+      "mean_slo_pct": 75.7,
+      "scenarios_run": 6,
+      "verified": true,
+      "total_tokens": 1788310,
+      "per_scenario": {
+        "agent_burst": {
+          "score": 446.64,
+          "slo_pct": 38.9,
+          "p95_tpot_ms": 89.0,
+          "preemptions": 1175,
+          "actions": 60,
+          "verified": true,
+          "replay": "eval/results/grok-4.7/agent_burst_seed42.jsonl",
+          "provider": "grok",
+          "input_tokens": 522108,
+          "output_tokens": 2738
+        },
+        "full_chaos": {
+          "score": 687.55,
+          "slo_pct": 82.97,
+          "p95_tpot_ms": 42.0,
+          "preemptions": 1139,
+          "actions": 34,
+          "verified": true,
+          "replay": "eval/results/grok-4.7/full_chaos_seed42.jsonl",
+          "provider": "grok",
+          "input_tokens": 325343,
+          "output_tokens": 1591
+        },
+        "kv_oom_cascade": {
+          "score": 625.11,
+          "slo_pct": 65.53,
+          "p95_tpot_ms": 36.0,
+          "preemptions": 6,
+          "actions": 41,
+          "verified": true,
+          "replay": "eval/results/grok-4.7/kv_oom_cascade_seed42.jsonl",
+          "provider": "grok",
+          "input_tokens": 349165,
+          "output_tokens": 2569
+        },
+        "pd_interference": {
+          "score": 644.11,
+          "slo_pct": 75.23,
+          "p95_tpot_ms": 41.0,
+          "preemptions": 25,
+          "actions": 36,
+          "verified": true,
+          "replay": "eval/results/grok-4.7/pd_interference_seed42.jsonl",
+          "provider": "grok",
+          "input_tokens": 276043,
+          "output_tokens": 1996
+        },
+        "steady_mixed": {
+          "score": 854.45,
+          "slo_pct": 99.26,
+          "p95_tpot_ms": 34.0,
+          "preemptions": 0,
+          "actions": 7,
+          "verified": true,
+          "replay": "eval/results/grok-4.7/steady_mixed_seed42.jsonl",
+          "provider": "grok",
+          "input_tokens": 88683,
+          "output_tokens": 522
+        },
+        "xid_node_death": {
+          "score": 816.81,
+          "slo_pct": 92.46,
+          "p95_tpot_ms": 52.0,
+          "preemptions": 2,
+          "actions": 23,
+          "verified": true,
+          "replay": "eval/results/grok-4.7/xid_node_death_seed42.jsonl",
+          "provider": "grok",
+          "input_tokens": 216199,
+          "output_tokens": 1353
+        }
+      }
+    },
+    {
       "agent": "naive-baseline",
       "mean_score": 321.9,
       "mean_slo_pct": 32.3,
