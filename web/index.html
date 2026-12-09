@@ -148,12 +148,13 @@
         <div class="control-group">
           <span class="control-label">Matchup</span>
           <select id="arena-matchup">
-            <option value="agent_burst:naive:gemini" selected>agent_burst — Naive vs Gemini 3.5 Flash-Lite</option>
-            <option value="kv_oom_cascade:heuristic:gemini">kv_oom_cascade — Heuristic vs Gemini 3.5 Flash-Lite</option>
+            <option value="full_chaos:claude:gemini" selected>full_chaos — Claude Sonnet 4.6 vs Gemini 3.5 Flash-Lite</option>
+            <option value="agent_burst:gemini:claude">agent_burst — Gemini 3.5 Flash-Lite vs Claude Sonnet 4.6</option>
+            <option value="xid_node_death:gemini:claude">xid_node_death — Gemini 3.5 Flash-Lite vs Claude Sonnet 4.6</option>
+            <option value="pd_interference:claude:gemini">pd_interference — Claude Sonnet 4.6 vs Gemini 3.5 Flash-Lite</option>
+            <option value="kv_oom_cascade:claude:gemini">kv_oom_cascade — Claude Sonnet 4.6 vs Gemini 3.5 Flash-Lite</option>
             <option value="full_chaos:naive:gemini">full_chaos — Naive vs Gemini 3.5 Flash-Lite</option>
-            <option value="xid_node_death:naive:gemini">xid_node_death — Naive vs Gemini 3.5 Flash-Lite</option>
-            <option value="pd_interference:adaptive:gemini">pd_interference — Adaptive-v2 vs Gemini 3.5 Flash-Lite</option>
-            <option value="full_chaos:naive:heuristic">full_chaos — Naive vs Heuristic</option>
+            <option value="agent_burst:naive:claude">agent_burst — Naive vs Claude Sonnet 4.6</option>
             <option value="kv_oom_cascade:heuristic:adaptive">kv_oom_cascade — Heuristic vs Adaptive-v2</option>
           </select>
           <label class="btn btn-sm" style="cursor:pointer;">

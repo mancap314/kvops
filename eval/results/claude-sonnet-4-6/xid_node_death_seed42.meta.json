@@ -1,0 +1,30 @@
+{
+  "scenario": "xid_node_death",
+  "seed": 42,
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "agent": "claude-sonnet-4-6",
+  "replay_path": "eval/results/claude-sonnet-4-6/xid_node_death_seed42.jsonl",
+  "metrics": {
+    "score": 802.9,
+    "slo_pct": 89.8,
+    "p95_ttft_ms": 250,
+    "p95_tpot_ms": 35,
+    "prefix_hit_pct": 47.4,
+    "throughput_tok_s": 438.9,
+    "cost_per_1m_out_usd": 6.33,
+    "completed": 579,
+    "dropped": 58,
+    "timed_out": 0,
+    "preemptions": 0,
+    "oom_events": 0,
+    "actions_taken": 28
+  },
+  "llm_turns": 22,
+  "tool_calls": 40,
+  "input_tokens": 181782,
+  "output_tokens": 5785,
+  "cached_tokens": 26224,
+  "wall_time_s": 118.834,
+  "verified": true
+}

@@ -1,0 +1,52 @@
+{"type":"header","version":1,"scenario":"full_chaos","scenario_id":5,"seed":42,"agent":"claude-sonnet-4-6"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Eliminate prefill-decode interference on HYBRID GPUs; full_chaos will spike TPOT otherwise"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Dedicate GPU 0 to prefill to isolate chunked prefill from decode latency"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":0,"ok":true,"reason":""}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":1,"ok":true,"reason":"Second dedicated PREFILL GPU for redundancy and throughput under chaos"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Dedicated DECODE GPU to serve tokens without prefill interference"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Dedicated DECODE GPU"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":4,"arg1":2,"ok":true,"reason":"Dedicated DECODE GPU"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":0,"ok":true,"reason":""}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Re-assign GPU 0 as PREFILL u2014 needed for disaggregated routing"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":5,"arg1":2,"ok":true,"reason":"GPU 5 to DECODE u2014 complete the 2 PREFILL / 4 DECODE split"}
+{"type":"action","tick":0,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Pre-emptively shed P2 BATCH under full_chaos to protect P0 CHAT SLOs and prevent VRAM OOM events"}
+{"type":"action","tick":60,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 PREFILL has kv_cached=155/160 u2014 nearly OOM, must evict prefix cache immediately"}
+{"type":"action","tick":120,"action":"EVICT_PREFIX","action_id":5,"arg0":4,"arg1":0,"ok":true,"reason":"GPU 4 DECODE kv_free=0 u2014 full OOM risk, evict 93 cached prefix blocks immediately"}
+{"type":"action","tick":120,"action":"EVICT_PREFIX","action_id":5,"arg0":5,"arg1":0,"ok":true,"reason":"GPU 5 DECODE kv_free=0 u2014 full OOM risk, evict 68 cached prefix blocks immediately"}
+{"type":"action","tick":120,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 PREFILL kv_free=12 u2014 nearly full again, evict 148 cached prefix blocks"}
+{"type":"action","tick":120,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":""}
+{"type":"action","tick":120,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"GPU 3 DECODE kv_free=13 u2014 dangerously low, evict 97 cached prefix blocks"}
+{"type":"action","tick":120,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":5,"arg1":4,"ok":true,"reason":"GPU 5 has kv_active=92 (heaviest decode), migrate to GPU 4 which now has 93 free blocks after eviction"}
+{"type":"action","tick":180,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 PREFILL kv_free=6, 154 cached blocks u2014 imminent OOM, evict now"}
+{"type":"action","tick":180,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"GPU 2 DECODE kv_free=10, 112 cached blocks u2014 near OOM, evict prefix cache"}
+{"type":"action","tick":180,"action":"EVICT_PREFIX","action_id":5,"arg0":4,"arg1":0,"ok":true,"reason":"GPU 4 DECODE kv_free=12, 133 cached blocks u2014 near OOM, evict prefix cache"}
+{"type":"action","tick":180,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":""}
+{"type":"action","tick":180,"action":"EVICT_PREFIX","action_id":5,"arg0":5,"arg1":0,"ok":true,"reason":"GPU 5 DECODE still has 90 cached blocks with only 24 free u2014 evict to prevent OOM"}
+{"type":"action","tick":180,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":4,"ok":true,"reason":"GPU 3 is heaviest decode (52 active KV), migrate to GPU 4 which has 145 free blocks"}
+{"type":"action","tick":240,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"GPU 0 PREFILL kv_free=7, 153 cached u2014 near OOM, evict prefix cache"}
+{"type":"action","tick":240,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 PREFILL kv_free=10, 150 cached u2014 near OOM, evict prefix cache"}
+{"type":"action","tick":240,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"GPU 2 DECODE kv_free=0 u2014 FULL, evict 44 cached prefix blocks immediately"}
+{"type":"action","tick":240,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"GPU 3 DECODE kv_free=3, 111 cached blocks u2014 near OOM, evict prefix cache immediately"}
+{"type":"action","tick":240,"action":"EVICT_PREFIX","action_id":5,"arg0":5,"arg1":0,"ok":true,"reason":"GPU 5 DECODE has 103 cached blocks with only 22 free u2014 evict to prevent future OOM"}
+{"type":"action","tick":240,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":4,"ok":true,"reason":"GPU 3 is hottest decode node (89% util, 8 reqs), migrate heaviest to GPU 4 (61 free blocks)"}
+{"type":"action","tick":240,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":5,"ok":true,"reason":"GPU 2 DECODE has 116 active KV blocks (73% full), migrate heaviest to GPU 5 (125 free blocks)"}
+{"type":"action","tick":300,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"GPU 0 PREFILL kv_free=4, 152 cached u2014 imminent OOM, evict prefix cache"}
+{"type":"action","tick":300,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 PREFILL kv_free=5, 115 cached u2014 imminent OOM, evict prefix cache"}
+{"type":"action","tick":300,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":""}
+{"type":"action","tick":300,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":3,"ok":true,"reason":"GPU 3 is THROTTLED (60% speed, TPOT=57.5ms over SLO) u2014 drain to stop new requests while it recovers"}
+{"type":"action","tick":300,"action":"EVICT_PREFIX","action_id":5,"arg0":4,"arg1":0,"ok":true,"reason":"GPU 4 DECODE kv_free=8, 73 cached u2014 near OOM, evict prefix cache"}
+{"type":"action","tick":300,"action":"EVICT_PREFIX","action_id":5,"arg0":5,"arg1":0,"ok":true,"reason":"GPU 5 DECODE kv_free=4, 52 cached u2014 near OOM, evict prefix cache"}
+{"type":"action","tick":300,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"GPU 2 DECODE has 127 cached blocks with only 22 free u2014 evict to prevent OOM"}
+{"type":"action","tick":300,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":5,"arg1":4,"ok":true,"reason":"GPU 5 has 104 active KV blocks (heaviest decode), migrate to GPU 4 which has 81 free blocks"}
+{"type":"action","tick":300,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":2,"ok":true,"reason":""}
+{"type":"action","tick":360,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"GPU 0 PREFILL kv_free=0 u2014 FULL, evict 4 cached blocks to prevent OOM"}
+{"type":"action","tick":360,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 PREFILL kv_free=0 u2014 FULL, evict 123 cached blocks immediately"}
+{"type":"action","tick":360,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":""}
+{"type":"action","tick":360,"action":"EVICT_PREFIX","action_id":5,"arg0":4,"arg1":0,"ok":true,"reason":"GPU 4 DECODE kv_free=9, 23 cached u2014 near OOM, evict prefix cache"}
+{"type":"action","tick":360,"action":"EVICT_PREFIX","action_id":5,"arg0":5,"arg1":0,"ok":true,"reason":"GPU 5 DECODE kv_free=18, 61 cached u2014 evict prefix cache to prevent OOM recurrence"}
+{"type":"action","tick":360,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":3,"ok":false,"reason":"GPU 2 at 100% util (137 active KV), migrate heaviest to GPU 3 which has 82 free blocks"}
+{"type":"action","tick":360,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":5,"ok":true,"reason":"GPU 2 at 100% util (137 active KV, 23 free), migrate heaviest to GPU 5 which has 79 free blocks"}
+{"type":"action","tick":360,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"GPU 3 DRAINING is nearly empty (5 active, 82 free) and throttle is clearing u2014 restore to DECODE to handle load from overloaded GPU 2"}
+{"type":"action","tick":360,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":"GPU 3 DECODE (THROTTLED) has 73 cached blocks with 82 free u2014 evict to maximize headroom for new decode requests"}
+{"type":"action","tick":360,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":4,"arg1":3,"ok":true,"reason":"GPU 4 at 78% util (128 active KV), migrate heaviest to GPU 3 which now has 155 free blocks after eviction"}
+{"type":"summary","ticks":1600,"score":677.53,"slo_pct":79.10,"completed":1134,"dropped":224,"timed_out":1,"preemptions":20,"p95_ttft_ms":1150.0,"p95_tpot_ms":39.0,"prefix_hit_pct":47.41,"throughput_tok_s":626.17,"cost_per_1m_out_usd":6.65}

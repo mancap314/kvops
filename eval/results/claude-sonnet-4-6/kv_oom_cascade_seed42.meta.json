@@ -1,0 +1,30 @@
+{
+  "scenario": "kv_oom_cascade",
+  "seed": 42,
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "agent": "claude-sonnet-4-6",
+  "replay_path": "eval/results/claude-sonnet-4-6/kv_oom_cascade_seed42.jsonl",
+  "metrics": {
+    "score": 596.7,
+    "slo_pct": 64.5,
+    "p95_ttft_ms": 4450,
+    "p95_tpot_ms": 39,
+    "prefix_hit_pct": 48.6,
+    "throughput_tok_s": 460.4,
+    "cost_per_1m_out_usd": 6.03,
+    "completed": 620,
+    "dropped": 225,
+    "timed_out": 0,
+    "preemptions": 14,
+    "oom_events": 14,
+    "actions_taken": 34
+  },
+  "llm_turns": 22,
+  "tool_calls": 42,
+  "input_tokens": 208580,
+  "output_tokens": 7497,
+  "cached_tokens": 26224,
+  "wall_time_s": 141.599,
+  "verified": true
+}

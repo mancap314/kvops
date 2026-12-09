@@ -1,0 +1,30 @@
+{
+  "scenario": "agent_burst",
+  "seed": 42,
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "agent": "claude-sonnet-4-6",
+  "replay_path": "eval/results/claude-sonnet-4-6/agent_burst_seed42.jsonl",
+  "metrics": {
+    "score": 658.7,
+    "slo_pct": 74.7,
+    "p95_ttft_ms": 9500,
+    "p95_tpot_ms": 45,
+    "prefix_hit_pct": 57.8,
+    "throughput_tok_s": 415.9,
+    "cost_per_1m_out_usd": 6.68,
+    "completed": 566,
+    "dropped": 26,
+    "timed_out": 12,
+    "preemptions": 77,
+    "oom_events": 215,
+    "actions_taken": 69
+  },
+  "llm_turns": 45,
+  "tool_calls": 85,
+  "input_tokens": 666408,
+  "output_tokens": 15214,
+  "cached_tokens": 52448,
+  "wall_time_s": 282.335,
+  "verified": true
+}

@@ -173,6 +173,88 @@
       }
     },
     {
+      "agent": "claude-sonnet-4-6",
+      "mean_score": 704.6,
+      "mean_slo_pct": 79.1,
+      "scenarios_run": 6,
+      "verified": true,
+      "total_tokens": 2878242,
+      "per_scenario": {
+        "agent_burst": {
+          "score": 658.71,
+          "slo_pct": 74.67,
+          "p95_tpot_ms": 45.0,
+          "preemptions": 77,
+          "actions": 70,
+          "verified": true,
+          "replay": "eval/results/claude-sonnet-4-6/agent_burst_seed42.jsonl",
+          "provider": "anthropic",
+          "input_tokens": 666408,
+          "output_tokens": 15214
+        },
+        "full_chaos": {
+          "score": 677.53,
+          "slo_pct": 79.1,
+          "p95_tpot_ms": 39.0,
+          "preemptions": 20,
+          "actions": 50,
+          "verified": true,
+          "replay": "eval/results/claude-sonnet-4-6/full_chaos_seed42.jsonl",
+          "provider": "anthropic",
+          "input_tokens": 302824,
+          "output_tokens": 8515
+        },
+        "kv_oom_cascade": {
+          "score": 596.72,
+          "slo_pct": 64.5,
+          "p95_tpot_ms": 39.0,
+          "preemptions": 14,
+          "actions": 36,
+          "verified": true,
+          "replay": "eval/results/claude-sonnet-4-6/kv_oom_cascade_seed42.jsonl",
+          "provider": "anthropic",
+          "input_tokens": 208580,
+          "output_tokens": 7497
+        },
+        "pd_interference": {
+          "score": 670.44,
+          "slo_pct": 71.5,
+          "p95_tpot_ms": 37.0,
+          "preemptions": 0,
+          "actions": 30,
+          "verified": true,
+          "replay": "eval/results/claude-sonnet-4-6/pd_interference_seed42.jsonl",
+          "provider": "anthropic",
+          "input_tokens": 191499,
+          "output_tokens": 7425
+        },
+        "steady_mixed": {
+          "score": 821.45,
+          "slo_pct": 95.19,
+          "p95_tpot_ms": 34.0,
+          "preemptions": 0,
+          "actions": 36,
+          "verified": true,
+          "replay": "eval/results/claude-sonnet-4-6/steady_mixed_seed42.jsonl",
+          "provider": "anthropic",
+          "input_tokens": 1275634,
+          "output_tokens": 7079
+        },
+        "xid_node_death": {
+          "score": 802.94,
+          "slo_pct": 89.8,
+          "p95_tpot_ms": 35.0,
+          "preemptions": 0,
+          "actions": 28,
+          "verified": true,
+          "replay": "eval/results/claude-sonnet-4-6/xid_node_death_seed42.jsonl",
+          "provider": "anthropic",
+          "input_tokens": 181782,
+          "output_tokens": 5785
+        }
+      }
+    },
+    {
       "agent": "heuristic-v1",
       "mean_score": 679.4,
       "mean_slo_pct": 73.7,
@@ -333,28 +415,6 @@
           "provider": "baseline",
           "input_tokens": 0,
           "output_tokens": 0
-        }
-      }
-    },
-    {
-      "agent": "claude-sonnet-4-6",
-      "mean_score": 821.5,
-      "mean_slo_pct": 95.2,
-      "scenarios_run": 1,
-      "verified": true,
-      "total_tokens": 1282713,
-      "per_scenario": {
-        "steady_mixed": {
-          "score": 821.45,
-          "slo_pct": 95.19,
-          "p95_tpot_ms": 34.0,
-          "preemptions": 0,
-          "actions": 36,
-          "verified": true,
-          "replay": "eval/results/claude-sonnet-4-6/steady_mixed_seed42.jsonl",
-          "provider": "anthropic",
-          "input_tokens": 1275634,
-          "output_tokens": 7079
         }
       }
     }

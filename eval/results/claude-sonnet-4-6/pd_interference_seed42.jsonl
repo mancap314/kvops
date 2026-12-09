@@ -1,0 +1,32 @@
+{"type":"header","version":1,"scenario":"pd_interference","scenario_id":2,"seed":42,"agent":"claude-sonnet-4-6"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Eliminate prefill-decode interference; pd_interference scenario requires disaggregated serving to protect CHAT TPOT SLOs"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Dedicate GPU 0 to prefill to absorb long AGENT/BATCH prompts without stalling decode"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Dedicate GPU 1 to decode only u2014 no prefill interference on TPOT"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Dedicate GPU 2 to decode only u2014 no prefill interference on TPOT"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Dedicate GPU 3 to decode only u2014 no prefill interference on TPOT"}
+{"type":"action","tick":140,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 0 PREFILL at 97.7% KV capacity (kv_free=6) u2014 shed P2 BATCH to prevent OOM and protect CHAT/AGENT SLOs"}
+{"type":"action","tick":140,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":1,"ok":true,"reason":"Add second PREFILL GPU to distribute prefill load u2014 GPU 0 is saturated at 100% util with only 6 KV blocks free"}
+{"type":"action","tick":140,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":""}
+{"type":"action","tick":200,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"GPUs 2&3 decode are overloaded (80-100% util) while GPU 1 PREFILL sits idle u2014 rebalance to 1 PREFILL : 3 DECODE"}
+{"type":"action","tick":200,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":1,"ok":true,"reason":"GPU 3 at 100% util with 11 decode reqs u2014 migrate heaviest session to GPU 1 to relieve pressure"}
+{"type":"action","tick":260,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":512,"ok":true,"reason":"GPU 0 PREFILL at 100% util u2014 reduce chunk_cap from 1800 to 512 to reduce per-request prefill latency and improve P95 TTFT (currently 450ms vs 400ms SLO)"}
+{"type":"action","tick":340,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"GPU 0 PREFILL has kv_free=2 with 251 cached blocks u2014 evict stale prefix cache to free VRAM and unblock prefill queue (TTFT p95=500ms)"}
+{"type":"action","tick":340,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":1024,"ok":true,"reason":"Restore chunk_cap to 1024 u2014 512 was too conservative, causing prefill queue buildup; 1024 balances throughput vs TTFT latency"}
+{"type":"action","tick":420,"action":"EVICT_PREFIX","action_id":5,"arg0":2,"arg1":0,"ok":true,"reason":"GPU 2 DECODE at kv_free=0 (100% full) u2014 emergency prefix eviction to prevent OOM preemptions"}
+{"type":"action","tick":420,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 DECODE at kv_free=10 (96% full) u2014 proactive prefix eviction to prevent imminent OOM"}
+{"type":"action","tick":420,"action":"EVICT_PREFIX","action_id":5,"arg0":3,"arg1":0,"ok":true,"reason":""}
+{"type":"action","tick":420,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"GPU 0 PREFILL still has 173 cached blocks with only 83 free u2014 proactive eviction to prevent future VRAM pressure"}
+{"type":"action","tick":480,"action":"SET_ROUTER","action_id":1,"arg0":2,"arg1":0,"ok":true,"reason":"DISAGGREGATED single-PREFILL GPU is bottlenecking TTFT at 500ms (SLO=400ms). Switch to PREFIX_AWARE to leverage prefix cache hits and reduce TTFT u2014 TPOT is"}
+{"type":"action","tick":480,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":0,"ok":true,"reason":""}
+{"type":"action","tick":480,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":0,"ok":true,"reason":"Convert all GPUs to HYBRID for PREFIX_AWARE routing u2014 all 4 GPUs can serve any request type, maximizing prefix cache distribution and TTFT"}
+{"type":"action","tick":480,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":0,"ok":true,"reason":"Convert GPU 2 to HYBRID for full PREFIX_AWARE routing flexibility"}
+{"type":"action","tick":480,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":0,"ok":true,"reason":"Convert GPU 3 to HYBRID for full PREFIX_AWARE routing flexibility"}
+{"type":"action","tick":480,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":1800,"ok":true,"reason":"Restore GPU 0 chunk_cap to 1800 u2014 now HYBRID, no longer a single-point PREFILL bottleneck; full throughput needed"}
+{"type":"action","tick":560,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"PREFIX_AWARE HYBRID still shows TTFT=500ms u2014 returning to DISAGGREGATED with 2 PREFILL GPUs to eliminate interference and handle prefill load"}
+{"type":"action","tick":560,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"GPU 0 -> PREFILL (1 of 2 prefill GPUs for load distribution)"}
+{"type":"action","tick":560,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":1,"ok":true,"reason":"Add GPU 1 as second PREFILL u2014 2 PREFILL GPUs to handle load and reduce TTFT from 500ms"}
+{"type":"action","tick":560,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"GPU 2 -> DECODE only, no prefill interference"}
+{"type":"action","tick":560,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"GPU 3 -> DECODE only, no prefill interference"}
+{"type":"action","tick":560,"action":"EVICT_PREFIX","action_id":5,"arg0":0,"arg1":0,"ok":true,"reason":"GPU 0 PREFILL has 132 stale cached blocks u2014 evict to free VRAM headroom before load increases"}
+{"type":"action","tick":560,"action":"EVICT_PREFIX","action_id":5,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 PREFILL has 70 stale cached blocks u2014 evict to free VRAM headroom"}
+{"type":"summary","ticks":1200,"score":670.44,"slo_pct":71.50,"completed":540,"dropped":211,"timed_out":0,"preemptions":0,"p95_ttft_ms":250.0,"p95_tpot_ms":37.0,"prefix_hit_pct":40.51,"throughput_tok_s":414.57,"cost_per_1m_out_usd":6.70}
