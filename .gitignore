@@ -1,0 +1,17 @@
+# Build outputs
+build/
+kvops
+test_sim
+kvops_mcp
+*.o
+*.a
+*.so
+*.wasm
+web/kvops_wasm.js
+web/kvops_wasm.wasm
+
+# Editor / OS
+.DS_Store
+*.swp
+.vscode/
+compile_commands.json
