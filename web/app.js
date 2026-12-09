@@ -618,7 +618,9 @@
       arena.running = false;
       $("btn-arena-play").textContent = "Play";
       $("tab-play").classList.add("active");
+      $("tab-play").setAttribute("aria-selected", "true");
       $("tab-arena").classList.remove("active");
+      $("tab-arena").setAttribute("aria-selected", "false");
       $("view-play").classList.remove("hidden");
       $("view-arena").classList.add("hidden");
       initPlayEpisode();
@@ -628,7 +630,9 @@
       play.running = false;
       $("btn-play-pause").textContent = "Play";
       $("tab-arena").classList.add("active");
+      $("tab-arena").setAttribute("aria-selected", "true");
       $("tab-play").classList.remove("active");
+      $("tab-play").setAttribute("aria-selected", "false");
       $("view-arena").classList.remove("hidden");
       $("view-play").classList.add("hidden");
       if (!arena.left) {

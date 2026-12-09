@@ -587,9 +587,14 @@ input[type="number"] {
   font-weight: 700;
 }
 
+.arena-col .kpi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
 .mini-gpu-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -634,5 +639,7 @@ input[type="number"] {
 @media (max-width: 560px) {
   .app-shell { padding: 12px 12px 28px; }
   .gpu-grid { grid-template-columns: 1fr; }
+  .arena-col .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mini-gpu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vram-canvas { width: 104px; height: 104px; }
 }
