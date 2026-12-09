@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>kvops — C11 + WebAssembly LLM Inference Cluster Arena</title>
+  <meta name="description" content="Playable C11 + WebAssembly LLM inference cluster simulator. Operate a GPU serving fleet under KV-cache OOMs, prefill-decode interference, and Xid crashes — or compare AI agent replays side-by-side." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>kvops</h1>
+        <span class="brand-tag">C11 + WebAssembly LLM Inference Cluster Arena</span>
+      </div>
+      <div class="mode-tabs" role="tablist">
+        <button id="tab-play" class="tab-btn active" role="tab" aria-selected="true">Play Mode</button>
+        <button id="tab-arena" class="tab-btn" role="tab" aria-selected="false">Replay Arena (Side-by-Side)</button>
+      </div>
+      <span id="wasm-status" class="wasm-badge">Loading C11 WASM...</span>
+    </header>
+
+    <!-- ================================================================
+         PLAY MODE
+         ================================================================ -->
+    <main id="view-play">
+      <section class="panel controls-bar">
+        <div class="control-group">
+          <span class="control-label">Scenario</span>
+          <select id="play-scenario"></select>
+          <span class="control-label">Seed</span>
+          <input id="play-seed" type="number" value="42" min="1" max="999999" />
+          <button id="btn-reset" class="btn">Reset</button>
+        </div>
+        <div class="control-group">
+          <button id="btn-play-pause" class="btn btn-primary">Play</button>
+          <button id="btn-step" class="btn">+1s</button>
+          <div class="seg-group" id="speed-group">
+            <button class="seg-btn active" data-speed="1">1x</button>
+            <button class="seg-btn" data-speed="2">2x</button>
+            <button class="seg-btn" data-speed="5">5x</button>
+          </div>
+          <button id="btn-export-replay" class="btn">Export .jsonl</button>
+        </div>
+      </section>
+
+      <div class="scenario-desc">
+        <span id="play-scenario-desc"></span>
+        <span id="play-clock" style="font-family:var(--font-mono);color:var(--text-primary);">t = 0.0s / 60.0s</span>
+      </div>
+
+      <div class="progress-track">
+        <div id="play-progress" class="progress-fill"></div>
+      </div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Score</div>
+          <div id="kpi-score" class="kpi-value">0.0</div>
+          <div id="kpi-actions" class="kpi-sub">0 actions</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">SLO Compliance</div>
+          <div id="kpi-slo" class="kpi-value val-ok">100.0%</div>
+          <div id="kpi-comp" class="kpi-sub">0 done / 0 drop</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">P95 TTFT</div>
+          <div id="kpi-ttft" class="kpi-value">0ms</div>
+          <div id="kpi-ttft-avg" class="kpi-sub">avg 0ms</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">P95 TPOT</div>
+          <div id="kpi-tpot" class="kpi-value">0ms</div>
+          <div id="kpi-tpot-avg" class="kpi-sub">avg 0ms</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Prefix Cache Hit</div>
+          <div id="kpi-prefix" class="kpi-value">0.0%</div>
+          <div id="kpi-queue" class="kpi-sub">0 queued</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Throughput</div>
+          <div id="kpi-tps" class="kpi-value">0 tok/s</div>
+          <div id="kpi-cost" class="kpi-sub">$0.00 / 1M out</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">OOM Preemptions</div>
+          <div id="kpi-preempt" class="kpi-value">0</div>
+          <div id="kpi-nvlink" class="kpi-sub">NVLink: OK</div>
+        </div>
+      </section>
+
+      <section class="panel policy-strip">
+        <div class="control-group">
+          <span class="control-label">Router</span>
+          <div class="seg-group" id="router-group">
+            <button class="seg-btn active" data-router="0">ROUND_ROBIN</button>
+            <button class="seg-btn" data-router="1">LEAST_KV</button>
+            <button class="seg-btn" data-router="2">PREFIX_AWARE</button>
+            <button class="seg-btn" data-router="3">DISAGGREGATED</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="control-label">Load Shed</span>
+          <div class="seg-group" id="shed-group">
+            <button class="seg-btn active" data-shed="0">NONE</button>
+            <button class="seg-btn" data-shed="1">SHED_P2</button>
+            <button class="seg-btn" data-shed="2">CHAT_ONLY</button>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:var(--kv-active)"></span>Active KV</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--kv-cached)"></span>Cached Prefix</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--kv-free)"></span>Free VRAM</span>
+        </div>
+      </section>
+
+      <section id="play-gpu-grid" class="gpu-grid"></section>
+
+      <section class="bottom-grid">
+        <div class="panel">
+          <div class="section-head">
+            <h2 class="section-title">Live Telemetry (SLO % · Throughput · P95 TPOT)</h2>
+            <span class="legend">
+              <span class="legend-item"><span class="swatch" style="background:#22c55e"></span>SLO %</span>
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Tok/s</span>
+              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>TPOT</span>
+            </span>
+          </div>
+          <canvas id="play-chart" class="chart-canvas" width="760" height="190"></canvas>
+        </div>
+        <div class="panel">
+          <div class="section-head">
+            <h2 class="section-title">Cluster Events & Actions</h2>
+          </div>
+          <div id="play-events" class="event-feed"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================================================================
+         REPLAY ARENA (SIDE-BY-SIDE)
+         ================================================================ -->
+    <main id="view-arena" class="hidden">
+      <section class="panel arena-banner">
+        <div class="control-group">
+          <span class="control-label">Matchup</span>
+          <select id="arena-matchup">
+            <option value="pd_interference">pd_interference — Naive vs Heuristic</option>
+            <option value="full_chaos" selected>full_chaos — Naive vs Heuristic</option>
+            <option value="xid_node_death">xid_node_death — Naive vs Heuristic</option>
+            <option value="kv_oom_cascade">kv_oom_cascade — Naive vs Heuristic</option>
+            <option value="agent_burst">agent_burst — Naive vs Heuristic</option>
+          </select>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Load Left .jsonl
+            <input id="file-left" type="file" accept=".jsonl,.json,.txt" class="hidden" />
+          </label>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Load Right .jsonl
+            <input id="file-right" type="file" accept=".jsonl,.json,.txt" class="hidden" />
+          </label>
+        </div>
+        <div class="control-group">
+          <button id="btn-arena-play" class="btn btn-primary">Play</button>
+          <button id="btn-arena-reset" class="btn">Restart</button>
+          <div class="seg-group" id="arena-speed-group">
+            <button class="seg-btn" data-speed="1">1x</button>
+            <button class="seg-btn active" data-speed="2">2x</button>
+            <button class="seg-btn" data-speed="5">5x</button>
+          </div>
+          <div id="arena-delta" class="delta-pill">Delta: +0.0 pts</div>
+        </div>
+      </section>
+
+      <div class="scrubber-row">
+        <span id="arena-clock" style="font-family:var(--font-mono);font-size:12px;">t = 0.0s</span>
+        <input id="arena-scrubber" type="range" min="0" max="1600" value="0" />
+        <span id="arena-max-clock" style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);">80.0s</span>
+      </div>
+
+      <section class="arena-split">
+        <div class="arena-col" id="arena-left">
+          <div class="arena-col-head">
+            <div>
+              <div id="left-name" class="arena-agent-name">naive-baseline</div>
+              <div id="left-policy" class="kpi-sub">ROUND_ROBIN · NONE</div>
+            </div>
+            <div id="left-score" class="arena-score">0.0</div>
+          </div>
+          <div id="left-kpis" class="kpi-grid" style="margin-bottom:0;"></div>
+          <div id="left-gpus" class="mini-gpu-grid"></div>
+          <div>
+            <div class="section-title" style="margin-bottom:6px;">Decision & Incident Log</div>
+            <div id="left-log" class="event-feed" style="height:150px;"></div>
+          </div>
+        </div>
+
+        <div class="arena-col" id="arena-right">
+          <div class="arena-col-head">
+            <div>
+              <div id="right-name" class="arena-agent-name">heuristic-v1</div>
+              <div id="right-policy" class="kpi-sub">ROUND_ROBIN · NONE</div>
+            </div>
+            <div id="right-score" class="arena-score val-ok">0.0</div>
+          </div>
+          <div id="right-kpis" class="kpi-grid" style="margin-bottom:0;"></div>
+          <div id="right-gpus" class="mini-gpu-grid"></div>
+          <div>
+            <div class="section-title" style="margin-bottom:6px;">Decision & Incident Log</div>
+            <div id="right-log" class="event-feed" style="height:150px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="kvops_wasm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

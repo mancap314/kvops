@@ -1,0 +1,2 @@
+{"type":"header","version":1,"scenario":"pd_interference","scenario_id":2,"seed":42,"agent":"naive-baseline"}
+{"type":"summary","ticks":1200,"score":192.88,"slo_pct":13.90,"completed":257,"dropped":0,"timed_out":117,"preemptions":2268,"p95_ttft_ms":1550.0,"p95_tpot_ms":612.0,"prefix_hit_pct":23.56,"throughput_tok_s":284.20,"cost_per_1m_out_usd":9.77}

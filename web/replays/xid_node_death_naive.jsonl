@@ -1,0 +1,2 @@
+{"type":"header","version":1,"scenario":"xid_node_death","scenario_id":4,"seed":42,"agent":"naive-baseline"}
+{"type":"summary","ticks":1200,"score":387.46,"slo_pct":43.54,"completed":262,"dropped":0,"timed_out":117,"preemptions":1248,"p95_ttft_ms":700.0,"p95_tpot_ms":608.0,"prefix_hit_pct":25.96,"throughput_tok_s":282.68,"cost_per_1m_out_usd":9.83}

@@ -1,0 +1,14 @@
+{"type":"header","version":1,"scenario":"pd_interference","scenario_id":2,"seed":42,"agent":"heuristic-v1"}
+{"type":"action","tick":1,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Enable disaggregated P/D routing to eliminate decode jitter"}
+{"type":"action","tick":1,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Dedicate GPU to prefill pool"}
+{"type":"action","tick":1,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Dedicate GPU to decode pool"}
+{"type":"action","tick":1,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Dedicate GPU to decode pool"}
+{"type":"action","tick":1,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Dedicate GPU to decode pool"}
+{"type":"action","tick":260,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":1,"arg1":2,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":680,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":1,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":840,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"VRAM headroom critical -> shed P2 batch load"}
+{"type":"action","tick":880,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"VRAM headroom recovered -> restore P2 admission"}
+{"type":"action","tick":900,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"VRAM headroom critical -> shed P2 batch load"}
+{"type":"action","tick":900,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":1,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":940,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"VRAM headroom recovered -> restore P2 admission"}
+{"type":"summary","ticks":1200,"score":831.10,"slo_pct":94.89,"completed":626,"dropped":20,"timed_out":0,"preemptions":0,"p95_ttft_ms":1750.0,"p95_tpot_ms":34.0,"prefix_hit_pct":10.71,"throughput_tok_s":552.97,"cost_per_1m_out_usd":5.02}

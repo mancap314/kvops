@@ -1,0 +1,21 @@
+{"type":"header","version":1,"scenario":"xid_node_death","scenario_id":4,"seed":42,"agent":"heuristic-v1"}
+{"type":"action","tick":1,"action":"SET_ROUTER","action_id":1,"arg0":2,"arg1":0,"ok":true,"reason":"Switch to prefix-aware routing for shared context hits"}
+{"type":"action","tick":1,"action":"SET_BATCH_CAP","action_id":3,"arg0":0,"arg1":768,"ok":true,"reason":"Cap prefill chunk to 768 tok to protect interactive TPOT"}
+{"type":"action","tick":1,"action":"SET_BATCH_CAP","action_id":3,"arg0":1,"arg1":768,"ok":true,"reason":"Cap prefill chunk to 768 tok to protect interactive TPOT"}
+{"type":"action","tick":1,"action":"SET_BATCH_CAP","action_id":3,"arg0":2,"arg1":768,"ok":true,"reason":"Cap prefill chunk to 768 tok to protect interactive TPOT"}
+{"type":"action","tick":1,"action":"SET_BATCH_CAP","action_id":3,"arg0":3,"arg1":768,"ok":true,"reason":"Cap prefill chunk to 768 tok to protect interactive TPOT"}
+{"type":"action","tick":240,"action":"REBOOT_NODE","action_id":7,"arg0":1,"arg1":0,"ok":true,"reason":"Xid crash detected -> trigger GPU reboot"}
+{"type":"action","tick":240,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":0,"arg1":2,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":260,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":3,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":300,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":0,"arg1":1,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":360,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":1,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":620,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":0,"arg1":2,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":780,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"VRAM headroom critical -> shed P2 batch load"}
+{"type":"action","tick":780,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":3,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":820,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":2,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":840,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"VRAM headroom recovered -> restore P2 admission"}
+{"type":"action","tick":1020,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"VRAM headroom critical -> shed P2 batch load"}
+{"type":"action","tick":1060,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":1,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"action","tick":1080,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"VRAM headroom recovered -> restore P2 admission"}
+{"type":"action","tick":1180,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":0,"arg1":3,"ok":true,"reason":"Rebalance KV pressure by migrating heaviest active sequence"}
+{"type":"summary","ticks":1200,"score":816.28,"slo_pct":91.71,"completed":619,"dropped":8,"timed_out":0,"preemptions":4,"p95_ttft_ms":850.0,"p95_tpot_ms":59.0,"prefix_hit_pct":43.26,"throughput_tok_s":507.33,"cost_per_1m_out_usd":5.48}
