@@ -1,0 +1,30 @@
+{
+  "scenario": "kv_oom_cascade",
+  "seed": 42,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "agent": "gemini-3.5-flash-lite",
+  "replay_path": "eval/results/gemini-3.5-flash-lite/kv_oom_cascade_seed42.jsonl",
+  "metrics": {
+    "score": 692.6,
+    "slo_pct": 73.3,
+    "p95_ttft_ms": 650,
+    "p95_tpot_ms": 36,
+    "prefix_hit_pct": 44.0,
+    "throughput_tok_s": 465.0,
+    "cost_per_1m_out_usd": 5.97,
+    "completed": 626,
+    "dropped": 224,
+    "timed_out": 0,
+    "preemptions": 2,
+    "oom_events": 4,
+    "actions_taken": 6
+  },
+  "llm_turns": 6,
+  "tool_calls": 13,
+  "input_tokens": 50837,
+  "output_tokens": 442,
+  "cached_tokens": 30354,
+  "wall_time_s": 105.468,
+  "verified": true
+}

@@ -1,0 +1,10 @@
+{"type":"header","version":1,"scenario":"xid_node_death","scenario_id":4,"seed":42,"agent":"gemini-3.5-flash-lite"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":2,"arg1":0,"ok":true,"reason":"Set router to prefix-aware to optimize P1 agent cache hits"}
+{"type":"action","tick":360,"action":"REBOOT_NODE","action_id":7,"arg0":1,"arg1":0,"ok":true,"reason":"Reboot crashed GPU 1 after Xid fault"}
+{"type":"action","tick":360,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Shed P2 batch traffic to reduce pressure on hybrid nodes"}
+{"type":"action","tick":460,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Switch to disaggregated routing to prevent prefill interference"}
+{"type":"action","tick":460,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Designate GPU 0 as dedicated PREFILL node"}
+{"type":"action","tick":460,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Designate GPU 1 as DECODE node"}
+{"type":"action","tick":560,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Assign GPU 2 to DECODE to handle decode traffic"}
+{"type":"action","tick":560,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Assign GPU 3 to DECODE to complete disaggregated setup"}
+{"type":"summary","ticks":1200,"score":728.25,"slo_pct":84.77,"completed":590,"dropped":47,"timed_out":0,"preemptions":15,"p95_ttft_ms":250.0,"p95_tpot_ms":68.0,"prefix_hit_pct":50.85,"throughput_tok_s":454.95,"cost_per_1m_out_usd":6.11}

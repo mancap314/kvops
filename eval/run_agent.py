@@ -84,11 +84,11 @@ def build_provider(
 ) -> BaseProvider:
     # Only expose runtime control tools to the LLM (harness already starts the episode)
     runtime_tools = [t for t in mcp_tools if t["name"] in ("get_telemetry", "apply_action", "step")]
-    if provider_name == "gemini":
+    if provider_name == "gemini-native":
         return GeminiProvider(model, SYSTEM_PROMPT, runtime_tools, base_url=base_url)
     if provider_name == "anthropic":
         return AnthropicProvider(model, SYSTEM_PROMPT, runtime_tools, base_url=base_url)
-    if provider_name in ("openai", "qwen", "openrouter", "local"):
+    if provider_name in ("openai", "gemini", "qwen", "openrouter", "local"):
         return OpenAICompatProvider(provider_name, model, SYSTEM_PROMPT, runtime_tools, base_url=base_url)
     raise ValueError(f"Unsupported provider: {provider_name}")
 
@@ -265,7 +265,7 @@ def main() -> int:
     parser.add_argument(
         "--provider",
         required=True,
-        choices=["adaptive", "gemini", "qwen", "openai", "openrouter", "local", "anthropic"],
+        choices=["adaptive", "gemini", "gemini-native", "qwen", "openai", "openrouter", "local", "anthropic"],
     )
     parser.add_argument("--model", default=None, help="Model ID (e.g. gemini-2.5-flash, qwen-plus, claude-sonnet-4-20250514)")
     parser.add_argument("--base-url", default=None, help="Override API base URL (e.g. DashScope CN or local llama-server)")
@@ -277,6 +277,7 @@ def main() -> int:
     parser.add_argument("--out-dir", default="eval/results", help="Output directory for replays & metadata")
     parser.add_argument("--mcp-bin", default="./kvops_mcp")
     parser.add_argument("--kvops-bin", default="./kvops")
+    parser.add_argument("--skip-existing", action="store_true", help="Skip scenarios that already have a verified replay")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
 
@@ -293,6 +294,18 @@ def main() -> int:
         for sc in scenarios:
             replay_path = agent_dir / f"{sc}_seed{args.seed}.jsonl"
             meta_path = agent_dir / f"{sc}_seed{args.seed}.meta.json"
+            if args.skip_existing and replay_path.exists() and meta_path.exists() and verify_replay(args.kvops_bin, replay_path):
+                res = json.loads(meta_path.read_text(encoding="utf-8"))
+                summaries.append(res)
+                m = res["metrics"]
+                print(
+                    f"[CACHED  ] {agent_label:20s} | {sc:16s} | Score: {m['score']:6.1f} | "
+                    f"SLO: {m['slo_pct']:5.1f}% | P95 TPOT: {m['p95_tpot_ms']:4.0f}ms | "
+                    f"Preempt: {m['preemptions']:3d} | Tokens: {res['input_tokens']}+{res['output_tokens']}",
+                    flush=True,
+                )
+                continue
+
             if args.provider == "adaptive":
                 res = run_adaptive_episode(mcp, sc, args.seed, agent_label, replay_path, step_ticks)
             else:
@@ -320,7 +333,8 @@ def main() -> int:
             print(
                 f"[{vtag}] {agent_label:20s} | {sc:16s} | Score: {m['score']:6.1f} | "
                 f"SLO: {m['slo_pct']:5.1f}% | P95 TPOT: {m['p95_tpot_ms']:4.0f}ms | "
-                f"Preempt: {m['preemptions']:3d} | Tokens: {res['input_tokens']}+{res['output_tokens']}"
+                f"Preempt: {m['preemptions']:3d} | Tokens: {res['input_tokens']}+{res['output_tokens']}",
+                flush=True,
             )
 
     if len(summaries) > 1:

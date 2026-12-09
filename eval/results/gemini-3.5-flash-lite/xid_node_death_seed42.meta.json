@@ -1,0 +1,30 @@
+{
+  "scenario": "xid_node_death",
+  "seed": 42,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "agent": "gemini-3.5-flash-lite",
+  "replay_path": "eval/results/gemini-3.5-flash-lite/xid_node_death_seed42.jsonl",
+  "metrics": {
+    "score": 728.2,
+    "slo_pct": 84.8,
+    "p95_ttft_ms": 250,
+    "p95_tpot_ms": 68,
+    "prefix_hit_pct": 50.9,
+    "throughput_tok_s": 455.0,
+    "cost_per_1m_out_usd": 6.11,
+    "completed": 590,
+    "dropped": 47,
+    "timed_out": 0,
+    "preemptions": 15,
+    "oom_events": 15,
+    "actions_taken": 8
+  },
+  "llm_turns": 9,
+  "tool_calls": 17,
+  "input_tokens": 76789,
+  "output_tokens": 506,
+  "cached_tokens": 42520,
+  "wall_time_s": 6.338,
+  "verified": true
+}

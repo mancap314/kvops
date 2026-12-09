@@ -1,0 +1,30 @@
+{
+  "scenario": "agent_burst",
+  "seed": 42,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "agent": "gemini-3.5-flash-lite",
+  "replay_path": "eval/results/gemini-3.5-flash-lite/agent_burst_seed42.jsonl",
+  "metrics": {
+    "score": 730.5,
+    "slo_pct": 81.9,
+    "p95_ttft_ms": 35250,
+    "p95_tpot_ms": 42,
+    "prefix_hit_pct": 60.2,
+    "throughput_tok_s": 497.5,
+    "cost_per_1m_out_usd": 5.58,
+    "completed": 693,
+    "dropped": 22,
+    "timed_out": 2,
+    "preemptions": 27,
+    "oom_events": 27,
+    "actions_taken": 9
+  },
+  "llm_turns": 7,
+  "tool_calls": 16,
+  "input_tokens": 62627,
+  "output_tokens": 546,
+  "cached_tokens": 36466,
+  "wall_time_s": 8.067,
+  "verified": true
+}

@@ -1,0 +1,30 @@
+{
+  "scenario": "pd_interference",
+  "seed": 42,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "agent": "gemini-3.5-flash-lite",
+  "replay_path": "eval/results/gemini-3.5-flash-lite/pd_interference_seed42.jsonl",
+  "metrics": {
+    "score": 786.5,
+    "slo_pct": 89.4,
+    "p95_ttft_ms": 3750,
+    "p95_tpot_ms": 34,
+    "prefix_hit_pct": 11.0,
+    "throughput_tok_s": 546.0,
+    "cost_per_1m_out_usd": 5.09,
+    "completed": 624,
+    "dropped": 43,
+    "timed_out": 0,
+    "preemptions": 2,
+    "oom_events": 2,
+    "actions_taken": 7
+  },
+  "llm_turns": 4,
+  "tool_calls": 11,
+  "input_tokens": 27346,
+  "output_tokens": 424,
+  "cached_tokens": 12138,
+  "wall_time_s": 2.753,
+  "verified": true
+}

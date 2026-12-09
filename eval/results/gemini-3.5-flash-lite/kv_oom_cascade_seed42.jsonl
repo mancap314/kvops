@@ -1,0 +1,9 @@
+{"type":"header","version":1,"scenario":"kv_oom_cascade","scenario_id":3,"seed":42,"agent":"gemini-3.5-flash-lite"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Switching to disaggregated prefill/decode architecture to eliminate prefill-decode interference."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Assigning node 0 as dedicated PREFILL node."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Assigning node 1 as dedicated DECODE node."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Assigning node 2 as dedicated DECODE node."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Assigning node 3 as dedicated DECODE node."}
+{"type":"action","tick":40,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Shedding P2 batch workloads to prevent OOM cascade under heavy load."}
+{"type":"action","tick":740,"action":"SET_BATCH_CAP","action_id":3,"arg0":1024,"arg1":0,"ok":false,"reason":"Lowering prefill chunk cap to reduce burst KV pressure on GPU 0."}
+{"type":"summary","ticks":1200,"score":692.60,"slo_pct":73.29,"completed":626,"dropped":224,"timed_out":0,"preemptions":2,"p95_ttft_ms":650.0,"p95_tpot_ms":36.0,"prefix_hit_pct":44.03,"throughput_tok_s":464.97,"cost_per_1m_out_usd":5.97}

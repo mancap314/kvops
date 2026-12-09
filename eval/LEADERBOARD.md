@@ -4,6 +4,7 @@ Every entry below is deterministically re-simulated and verified bit-exact via `
 
 | Rank | Operator / Agent | Mean Score | Mean SLO | `steady_mixed` | `agent_burst` | `pd_interference` | `kv_oom_cascade` | `xid_node_death` | `full_chaos` | Verified |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
-| 1 | `adaptive-v2` | **732.5** | 81.5% | 858.9 | 637.8 | 646.4 | 687.8 | 849.0 | 715.0 | ✅ |
-| 2 | `heuristic-v1` | **679.4** | 73.7% | 868.9 | 434.5 | 831.1 | 402.5 | 816.3 | 723.2 | ✅ |
-| 3 | `naive-baseline` | **321.9** | 32.3% | 858.0 | 192.8 | 192.9 | 98.0 | 387.5 | 202.2 | ✅ |
+| 1 | `gemini-3.5-flash-lite` | **746.0** | 85.0% | 858.9 | 730.5 | 786.5 | 692.6 | 728.2 | 679.2 | ✅ |
+| 2 | `adaptive-v2` | **732.5** | 81.5% | 858.9 | 637.8 | 646.4 | 687.8 | 849.0 | 715.0 | ✅ |
+| 3 | `heuristic-v1` | **679.4** | 73.7% | 868.9 | 434.5 | 831.1 | 402.5 | 816.3 | 723.2 | ✅ |
+| 4 | `naive-baseline` | **321.9** | 32.3% | 858.0 | 192.8 | 192.9 | 98.0 | 387.5 | 202.2 | ✅ |

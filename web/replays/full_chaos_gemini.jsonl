@@ -1,0 +1,14 @@
+{"type":"header","version":1,"scenario":"full_chaos","scenario_id":5,"seed":42,"agent":"gemini-3.5-flash-lite"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Switch to disaggregated routing to eliminate prefill-decode interference."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Assign Node 0 as dedicated PREFILL node."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Assign Node 1 as dedicated DECODE node."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Assign Node 2 as dedicated DECODE node."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Assign Node 3 as dedicated DECODE node."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":4,"arg1":2,"ok":true,"reason":"Assign Node 4 as dedicated DECODE node."}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":5,"arg1":2,"ok":true,"reason":"Assign Node 5 as dedicated DECODE node."}
+{"type":"action","tick":100,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Shed P2 batch requests to protect GPU 0 VRAM and prevent further OOMs."}
+{"type":"action","tick":400,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"Disable load shedding to resume normal P2 throughput now that VRAM is stable."}
+{"type":"action","tick":800,"action":"REBOOT_NODE","action_id":7,"arg0":1,"arg1":0,"ok":true,"reason":"Reboot crashed GPU 1."}
+{"type":"action","tick":800,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Shed P2 requests to alleviate prefill queue overload on GPU 0."}
+{"type":"action","tick":1200,"action":"REBOOT_NODE","action_id":7,"arg0":4,"arg1":0,"ok":true,"reason":"Reboot crashed GPU 4."}
+{"type":"summary","ticks":1600,"score":679.25,"slo_pct":80.91,"completed":1137,"dropped":135,"timed_out":1,"preemptions":28,"p95_ttft_ms":5200.0,"p95_tpot_ms":35.0,"prefix_hit_pct":36.18,"throughput_tok_s":632.55,"cost_per_1m_out_usd":6.59}

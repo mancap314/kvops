@@ -39,22 +39,39 @@ class LlmTurn:
     raw_assistant_msg: Any = None
 
 
+import re
+
+
 def _http_post_json(
     url: str,
     headers: dict[str, str],
     payload: dict[str, Any],
     timeout_s: float = 120.0,
+    max_retries: int = 5,
 ) -> tuple[dict[str, Any], float]:
     body = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
-    t0 = time.perf_counter()
-    try:
-        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-            raw = resp.read().decode("utf-8")
-            return json.loads(raw), (time.perf_counter() - t0) * 1000.0
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {e.code} from {url}: {detail[:600]}") from e
+    for attempt in range(max_retries + 1):
+        req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+        t0 = time.perf_counter()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                raw = resp.read().decode("utf-8")
+                return json.loads(raw), (time.perf_counter() - t0) * 1000.0
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", errors="replace")
+            if e.code in (429, 503) and attempt < max_retries:
+                wait_s = min(60.0, 5.0 * (2**attempt))
+                ra = e.headers.get("Retry-After") if e.headers else None
+                if ra and ra.isdigit():
+                    wait_s = max(wait_s, float(ra))
+                m = re.search(r"retry in ([0-9]+(?:\.[0-9]+)?)s", detail, re.IGNORECASE)
+                if m:
+                    wait_s = float(m.group(1)) + 1.5
+                print(f"    [rate-limit HTTP {e.code}] waiting {wait_s:.1f}s before retry {attempt + 1}/{max_retries}...", flush=True)
+                time.sleep(wait_s)
+                continue
+            raise RuntimeError(f"HTTP {e.code} from {url}: {detail[:600]}") from e
+    raise RuntimeError(f"Exhausted retries posting to {url}")
 
 
 def _normalize_schema_for_strict_provider(schema: dict[str, Any]) -> dict[str, Any]:
@@ -92,6 +109,7 @@ class BaseProvider:
 
 OPENAI_PRESETS: dict[str, tuple[str, str | None, str]] = {
     "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY", "gpt-4o-mini"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY", "gemini-3.5-flash-lite"),
     "qwen": (
         os.environ.get("DASHSCOPE_BASE_URL", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"),
         "DASHSCOPE_API_KEY",

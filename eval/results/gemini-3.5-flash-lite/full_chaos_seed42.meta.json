@@ -1,0 +1,30 @@
+{
+  "scenario": "full_chaos",
+  "seed": 42,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "agent": "gemini-3.5-flash-lite",
+  "replay_path": "eval/results/gemini-3.5-flash-lite/full_chaos_seed42.jsonl",
+  "metrics": {
+    "score": 679.2,
+    "slo_pct": 80.9,
+    "p95_ttft_ms": 5200,
+    "p95_tpot_ms": 35,
+    "prefix_hit_pct": 36.2,
+    "throughput_tok_s": 632.5,
+    "cost_per_1m_out_usd": 6.59,
+    "completed": 1137,
+    "dropped": 135,
+    "timed_out": 1,
+    "preemptions": 28,
+    "oom_events": 39,
+    "actions_taken": 12
+  },
+  "llm_turns": 5,
+  "tool_calls": 17,
+  "input_tokens": 64178,
+  "output_tokens": 653,
+  "cached_tokens": 38586,
+  "wall_time_s": 4.524,
+  "verified": true
+}

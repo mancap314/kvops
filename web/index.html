@@ -148,12 +148,13 @@
         <div class="control-group">
           <span class="control-label">Matchup</span>
           <select id="arena-matchup">
-            <option value="full_chaos:naive:heuristic" selected>full_chaos — Naive vs Heuristic</option>
+            <option value="agent_burst:naive:gemini" selected>agent_burst — Naive vs Gemini 3.5 Flash-Lite</option>
+            <option value="kv_oom_cascade:heuristic:gemini">kv_oom_cascade — Heuristic vs Gemini 3.5 Flash-Lite</option>
+            <option value="full_chaos:naive:gemini">full_chaos — Naive vs Gemini 3.5 Flash-Lite</option>
+            <option value="xid_node_death:naive:gemini">xid_node_death — Naive vs Gemini 3.5 Flash-Lite</option>
+            <option value="pd_interference:adaptive:gemini">pd_interference — Adaptive-v2 vs Gemini 3.5 Flash-Lite</option>
+            <option value="full_chaos:naive:heuristic">full_chaos — Naive vs Heuristic</option>
             <option value="kv_oom_cascade:heuristic:adaptive">kv_oom_cascade — Heuristic vs Adaptive-v2</option>
-            <option value="kv_oom_cascade:naive:adaptive">kv_oom_cascade — Naive vs Adaptive-v2</option>
-            <option value="agent_burst:naive:adaptive">agent_burst — Naive vs Adaptive-v2</option>
-            <option value="pd_interference:naive:heuristic">pd_interference — Naive vs Heuristic</option>
-            <option value="xid_node_death:naive:adaptive">xid_node_death — Naive vs Adaptive-v2</option>
           </select>
           <label class="btn btn-sm" style="cursor:pointer;">
             Load Left .jsonl
