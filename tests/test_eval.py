@@ -84,8 +84,14 @@ def test_provider_schemas_and_parsers():
     )
     assert qturn.tool_calls[0].arguments["arg0"] == "1"
 
-    # 3. Anthropic Messages format
-    anth = AnthropicProvider("claude-sonnet-4-20250514", "sys", runtime_tools, api_key="test-key")
+    # 3. Anthropic Messages format + rolling prefix-cache breakpoint immutability
+    anth = AnthropicProvider("claude-sonnet-4-6", "sys", runtime_tools, api_key="test-key")
+    anth.messages.append({"role": "user", "content": "turn 1 telemetry"})
+    p1 = anth.build_payload()
+    assert p1["system"][0]["cache_control"] == {"type": "ephemeral"}
+    assert p1["tools"][-1]["cache_control"] == {"type": "ephemeral"}
+    assert p1["messages"][0]["content"][0]["cache_control"] == {"type": "ephemeral"}
+
     aturn = anth.parse_response(
         {
             "content": [
@@ -98,7 +104,20 @@ def test_provider_schemas_and_parsers():
     )
     assert aturn.tool_calls[0].name == "step"
     assert aturn.cached_tokens == 300
-    print("  [PASS] Provider payload & tool-call parsing (Gemini, Qwen, Anthropic)")
+
+    anth.messages.append(
+        {
+            "role": "user",
+            "content": [{"type": "tool_result", "tool_use_id": "tu_1", "content": "{\"tick\":40}"}],
+        }
+    )
+    p2 = anth.build_payload()
+    # Prior user message stays immutable without extra cache_control; rolling breakpoint moves to latest user turn
+    assert p2["messages"][0] == {"role": "user", "content": "turn 1 telemetry"}
+    assert p2["messages"][-1]["content"][-1]["cache_control"] == {"type": "ephemeral"}
+    anth.reset_history()
+    assert anth.messages == []
+    print("  [PASS] Provider payload, rolling prefix-cache breakpoint & stateless reset (Gemini, Qwen, Anthropic)")
 
 
 def test_mcp_numeric_string_args():

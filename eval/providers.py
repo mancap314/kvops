@@ -96,6 +96,10 @@ class BaseProvider:
         self.system_prompt = system_prompt
         self.mcp_tools = mcp_tools
 
+    def reset_history(self) -> None:
+        """Clear turn history while keeping system prompt & tool schemas (for stateless mode)."""
+        raise NotImplementedError
+
     def send_user(self, content: str) -> LlmTurn:
         raise NotImplementedError
 
@@ -157,30 +161,10 @@ class OpenAICompatProvider(BaseProvider):
             for t in mcp_tools
         ]
 
-    def _compact_old_telemetry(self) -> None:
-        if len(self.messages) <= 8:
-            return
-        for msg in self.messages[1:-5]:
-            if msg.get("role") == "tool" and isinstance(msg.get("content"), str) and len(msg["content"]) > 350:
-                try:
-                    d = json.loads(msg["content"])
-                    tel = d.get("telemetry", d)
-                    m = tel.get("metrics", {})
-                    msg["content"] = json.dumps(
-                        {
-                            "compacted": True,
-                            "tick": tel.get("tick"),
-                            "score": m.get("score"),
-                            "slo_pct": m.get("slo_pct"),
-                            "preemptions": m.get("preemptions"),
-                            "applied": d.get("applied"),
-                        }
-                    )
-                except Exception:
-                    pass
+    def reset_history(self) -> None:
+        self.messages = [{"role": "system", "content": self.system_prompt}]
 
     def build_payload(self) -> dict[str, Any]:
-        self._compact_old_telemetry()
         return {
             "model": self.model,
             "messages": self.messages,
@@ -317,6 +301,9 @@ class GeminiProvider(BaseProvider):
         data, ms = _http_post_json(url, headers, self.build_payload())
         return self.parse_response(data, ms)
 
+    def reset_history(self) -> None:
+        self.contents = []
+
     def send_user(self, content: str) -> LlmTurn:
         self.contents.append({"role": "user", "parts": [{"text": content}]})
         return self._call()
@@ -341,6 +328,15 @@ class GeminiProvider(BaseProvider):
 
 
 class AnthropicProvider(BaseProvider):
+    """Anthropic Messages API adapter with prefix-safe rolling prompt caching.
+
+    Uses 3 Anthropic ephemeral cache breakpoints (limit is 4):
+      1. System prompt (static across all turns)
+      2. Last tool schema (static across all turns)
+      3. Rolling breakpoint on the latest user/tool_result message block
+    Past messages are NEVER mutated in place so the prefix hash stays intact.
+    """
+
     def __init__(
         self,
         model: str | None,
@@ -349,7 +345,7 @@ class AnthropicProvider(BaseProvider):
         base_url: str | None = None,
         api_key: str | None = None,
     ) -> None:
-        super().__init__(model or "claude-sonnet-4-20250514", system_prompt, mcp_tools)
+        super().__init__(model or "claude-sonnet-4-6", system_prompt, mcp_tools)
         self.base_url = (base_url or "https://api.anthropic.com/v1").rstrip("/")
         self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY", "")
         if not self.api_key:
@@ -369,41 +365,48 @@ class AnthropicProvider(BaseProvider):
         if self.tool_defs:
             self.tool_defs[-1]["cache_control"] = {"type": "ephemeral"}
 
-    def _compact_old_telemetry(self) -> None:
-        """Keep the last 4 messages verbatim; summarize older bulky telemetry tool_results."""
-        if len(self.messages) <= 6:
-            return
-        for msg in self.messages[:-4]:
-            if msg.get("role") != "user" or not isinstance(msg.get("content"), list):
+    def reset_history(self) -> None:
+        self.messages = []
+
+    def _messages_with_rolling_cache(self) -> list[dict[str, Any]]:
+        """Return a shallow copy of messages with cache_control placed on the latest user turn."""
+        if not self.messages:
+            return []
+        last_user_idx = -1
+        for i in range(len(self.messages) - 1, -1, -1):
+            if self.messages[i].get("role") == "user":
+                last_user_idx = i
+                break
+
+        out: list[dict[str, Any]] = []
+        for i, msg in enumerate(self.messages):
+            if i != last_user_idx:
+                out.append(msg)
                 continue
-            for block in msg["content"]:
-                if block.get("type") == "tool_result" and isinstance(block.get("content"), str) and len(block["content"]) > 350:
-                    try:
-                        d = json.loads(block["content"])
-                        tel = d.get("telemetry", d)
-                        m = tel.get("metrics", {})
-                        block["content"] = json.dumps(
-                            {
-                                "compacted": True,
-                                "tick": tel.get("tick"),
-                                "score": m.get("score"),
-                                "slo_pct": m.get("slo_pct"),
-                                "preemptions": m.get("preemptions"),
-                                "applied": d.get("applied"),
-                            }
-                        )
-                    except Exception:
-                        pass
+            content = msg.get("content")
+            if isinstance(content, str):
+                out.append(
+                    {
+                        "role": "user",
+                        "content": [{"type": "text", "text": content, "cache_control": {"type": "ephemeral"}}],
+                    }
+                )
+            elif isinstance(content, list) and content:
+                blocks = [dict(b) for b in content]
+                blocks[-1]["cache_control"] = {"type": "ephemeral"}
+                out.append({"role": "user", "content": blocks})
+            else:
+                out.append(msg)
+        return out
 
     def build_payload(self) -> dict[str, Any]:
-        self._compact_old_telemetry()
         return {
             "model": self.model,
             "max_tokens": 512,
             "temperature": 0.2,
             "system": [{"type": "text", "text": self.system_prompt, "cache_control": {"type": "ephemeral"}}],
             "tools": self.tool_defs,
-            "messages": self.messages,
+            "messages": self._messages_with_rolling_cache(),
         }
 
     def parse_response(self, data: dict[str, Any], latency_ms: float) -> LlmTurn:

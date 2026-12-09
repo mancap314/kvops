@@ -1,0 +1,118 @@
+================================================================================
+POSTMORTEM: HOW AN "OPTIMIZATION" BROKE OUR PROMPT CACHE
+(Catching a 9% vs. 60% Prefix-Cache Boundary Bug in kvops From Raw Traces)
+================================================================================
+
+Context
+-------
+While benchmarking Gemini 3.5 Flash-Lite, Claude Sonnet 4.6, and Grok 4.7 as
+live on-call SREs over our pure-C11 MCP server (`kvops_mcp`), we noticed a
+glaring cost anomaly: Claude Sonnet 4.6 was burning ~10x more API spend per
+episode than Gemini and significantly more uncached input tokens than Grok.
+
+Instead of guessing from vibes, we pulled the exact per-scenario token and
+cache counters straight from `eval/results/*/*.meta.json`.
+
+
+1. The Smoking Gun in the Raw Telemetry
+---------------------------------------
+Model                  | Scenario        | Turns | In Tokens | Cached (Hit %) | Out Tokens
+-----------------------|-----------------|------:|----------:|---------------:|-----------:
+claude-sonnet-4-6      | steady_mixed    |    35 | 1,275,634 |       0 ( 0.0%)|      7,079
+claude-sonnet-4-6      | agent_burst     |    45 |   666,408 |  52,448 ( 7.9%)|     15,214
+claude-sonnet-4-6      | full_chaos      |    24 |   302,824 |  28,608 ( 9.4%)|      8,515
+claude-sonnet-4-6      | kv_oom_cascade  |    22 |   208,580 |  26,224 (12.6%)|      7,497
+claude-sonnet-4-6      | pd_interference |    22 |   191,499 |  26,224 (13.7%)|      7,425
+claude-sonnet-4-6      | xid_node_death  |    22 |   181,782 |  26,224 (14.4%)|      5,785
+-----------------------|-----------------|------:|----------:|---------------:|-----------:
+grok-4.7               | full_chaos      |    22 |   325,343 | 152,448 (46.9%)|      1,591
+gemini-3.5-flash-lite  | full_chaos      |     5 |    64,178 |  38,586 (60.1%)|        653
+
+Look closely at Claude's `cached` column across the three 22-turn runs:
+  - kv_oom_cascade  (22 turns): 26,224 cached tokens
+  - pd_interference (22 turns): 26,224 cached tokens
+  - xid_node_death  (22 turns): 26,224 cached tokens
+
+Divide 26,224 by 22 turns:
+  26,224 / 22 = 1,192.000 tokens per turn — EXACT to the single token.
+
+And across the 24-turn full_chaos run:
+  28,608 / 24 = 1,192.000 tokens per turn.
+
+And across the 45-turn agent_burst run (44 cache-read turns after turn 1):
+  52,448 / 44 = 1,192.000 tokens per turn.
+
+That single division exposed the entire bug instantly:
+1,192 tokens was the exact size of our static system prompt + MCP tool schemas.
+Anthropic was caching ONLY the static header and re-billing ~90% of the growing
+conversation history at full uncached input rates on every single turn.
+
+
+2. Root Cause Analysis (Four Compounding Mistakes)
+--------------------------------------------------
+A. Static-only cache breakpoint (the 1,192-token ceiling)
+   In our first caching pass, we attached `cache_control: {"type": "ephemeral"}`
+   to the system prompt and the last tool definition — and forgot to place a
+   rolling breakpoint on the conversation history itself (`messages[-1]`).
+   Unlike providers with automatic implicit prefix caching (Gemini/Grok),
+   Anthropic only caches up to the last explicit `cache_control` breakpoint.
+
+B. In-place history mutation (the anti-optimization trap)
+   To shrink context length, we had also added `_compact_old_telemetry()`, which
+   rewrote older `tool_result` JSON payloads in place inside `self.messages`.
+   That works against prompt caching: mutating byte 2,000 of a 15,000-token
+   prefix invalidates the KV-cache hash for everything after byte 2,000 on the
+   very next turn. You save ~400 tokens of payload while forcing 12,000 tokens
+   from a 90%-discounted cache read back to a 100% uncached prefill.
+
+C. O(T^2) turn-count multiplier ("action bias")
+   Gemini finished scenarios in 4–9 turns by batching actions + larger `step`
+   jumps. Claude took 22–45 turns because it split `apply_action` and `step`
+   into separate turns (act -> inspect -> act again -> step). Because stateful
+   multi-turn context grows linearly with T, total input tokens scale as O(T^2):
+   5x more turns costs ~25x more cumulative input tokens.
+
+D. Expensive output-token verbosity
+   Claude emitted rich Markdown status tables and emoji bullet analyses before
+   every tool call (~340 output tokens/turn -> 7,400–15,200 output tokens per
+   episode vs. Gemini's 316–653). Since output tokens cost ~5x input tokens on
+   Sonnet, narration alone accounted for a huge share of the bill.
+
+
+3. The Fix (Implemented in eval/providers.py and eval/run_agent.py)
+-------------------------------------------------------------------
+1. Strictly append-only prefix + rolling `cache_control` breakpoint:
+   - Removed in-place mutation of past messages in stateful mode so the byte
+     prefix stays 100% immutable turn over turn.
+   - Used 3 of Anthropic's 4 allowed ephemeral cache breakpoints:
+       (1) System prompt (static)
+       (2) Last tool schema (static)
+       (3) Rolling breakpoint dynamically placed on the latest user/tool_result
+           turn in `build_payload()` (without modifying stored history).
+   - Result: turns 2..N read the entire prior trajectory from prompt cache at
+     ~90% discount instead of re-prefilling it uncached.
+
+2. Optional `--stateless` O(1)-per-turn bounded mode:
+   - For Markovian control loops like cluster SRE, full 30-turn JSON history is
+     rarely needed. `--stateless` resets turn history each step and sends ONLY:
+       [cached static system + tools] + [last 10 compact actions] + [current telemetry]
+   - Input tokens stay flat (~2K/turn) instead of growing quadratically O(T^2),
+     while the static system+tools prefix remains 100% cache-hot.
+
+3. `--concise` zero-prose tool-calling mode:
+   - Instructs the agent to emit tool calls only (zero Markdown tables/essays),
+     put its 1-line rationale in each tool's `reason` argument, and batch
+     `apply_action` + `step` in the same turn — cutting output tokens ~10x.
+
+
+4. The Takeaway for Production Agent Engineering
+------------------------------------------------
+Never "optimize" an agent's context window without verifying `cached_tokens` in
+the raw API usage telemetry:
+
+  - Every mutation inside a prompt prefix silently destroys KV-cache reuse.
+  - Either keep history strictly append-only with a rolling cache breakpoint,
+    OR go fully stateless with a tiny fixed rolling summary so each turn is O(1).
+  - Measure `cached_tokens / turns` — when it equals a suspiciously exact
+    constant (like 1,192.000), your cache boundary is stuck on the header.
+================================================================================

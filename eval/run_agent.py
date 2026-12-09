@@ -72,6 +72,14 @@ SYSTEM_PROMPT = """You are an elite Staff AI Infrastructure SRE operating a live
 """
 
 
+CONCISE_DIRECTIVE = (
+    "\n## Token Efficiency (Strict)\n"
+    "- Respond with tool calls ONLY. Emit ZERO prose, ZERO markdown tables, and ZERO bullet summaries.\n"
+    "- Put your brief 1-line rationale inside each `apply_action`'s `reason` field.\n"
+    "- Always batch all needed `apply_action` calls AND a `step` call in the SAME turn.\n"
+)
+
+
 def sanitize_slug(s: str) -> str:
     return re.sub(r"[^a-zA-Z0-9._-]+", "_", s).strip("_") or "agent"
 
@@ -81,15 +89,17 @@ def build_provider(
     model: str | None,
     mcp_tools: list[dict[str, Any]],
     base_url: str | None,
+    concise: bool = False,
 ) -> BaseProvider:
     # Only expose runtime control tools to the LLM (harness already starts the episode)
     runtime_tools = [t for t in mcp_tools if t["name"] in ("get_telemetry", "apply_action", "step")]
+    sys_prompt = SYSTEM_PROMPT + (CONCISE_DIRECTIVE if concise else "")
     if provider_name == "gemini-native":
-        return GeminiProvider(model, SYSTEM_PROMPT, runtime_tools, base_url=base_url)
+        return GeminiProvider(model, sys_prompt, runtime_tools, base_url=base_url)
     if provider_name == "anthropic":
-        return AnthropicProvider(model, SYSTEM_PROMPT, runtime_tools, base_url=base_url)
+        return AnthropicProvider(model, sys_prompt, runtime_tools, base_url=base_url)
     if provider_name in ("openai", "gemini", "grok", "qwen", "openrouter", "local"):
-        return OpenAICompatProvider(provider_name, model, SYSTEM_PROMPT, runtime_tools, base_url=base_url)
+        return OpenAICompatProvider(provider_name, model, sys_prompt, runtime_tools, base_url=base_url)
     raise ValueError(f"Unsupported provider: {provider_name}")
 
 
@@ -150,6 +160,22 @@ def run_adaptive_episode(
     }
 
 
+def format_stateless_prompt(
+    scenario: str,
+    seed: int,
+    step_ticks: int,
+    tel: dict[str, Any],
+    action_log: list[str],
+) -> str:
+    recent = "\n".join(action_log[-10:]) if action_log else "(none yet)"
+    return (
+        f"Scenario={scenario}, seed={seed}, default step={step_ticks} ticks ({step_ticks * 0.05:.1f}s).\n"
+        f"Recent actions taken:\n{recent}\n\n"
+        f"Current telemetry:\n{json.dumps(tel)}\n\n"
+        f"Call any needed apply_action tools and step(ticks={step_ticks})."
+    )
+
+
 def run_llm_episode(
     mcp: KvopsMcpClient,
     provider_name: str,
@@ -162,6 +188,8 @@ def run_llm_episode(
     step_ticks: int,
     max_turns: int,
     verbose: bool,
+    stateless: bool = False,
+    concise: bool = False,
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
     tel, is_err = mcp.call_tool(
@@ -176,13 +204,18 @@ def run_llm_episode(
     if is_err:
         raise RuntimeError(f"start_episode failed: {tel}")
 
-    provider = build_provider(provider_name, model, mcp.tools, base_url=base_url)
+    provider = build_provider(provider_name, model, mcp.tools, base_url=base_url, concise=(concise or stateless))
+    action_log: list[str] = []
 
     init_prompt = (
-        f"Episode started: scenario={scenario}, seed={seed}, default step={step_ticks} ticks "
-        f"({step_ticks * 0.05:.1f}s).\n"
-        f"Initial cluster telemetry:\n{json.dumps(tel)}\n\n"
-        "Apply your initial cluster configuration using apply_action, then call step to advance."
+        format_stateless_prompt(scenario, seed, step_ticks, tel, action_log)
+        if stateless
+        else (
+            f"Episode started: scenario={scenario}, seed={seed}, default step={step_ticks} ticks "
+            f"({step_ticks * 0.05:.1f}s).\n"
+            f"Initial cluster telemetry:\n{json.dumps(tel)}\n\n"
+            "Apply your initial cluster configuration using apply_action, then call step to advance."
+        )
     )
 
     total_in = 0
@@ -202,11 +235,18 @@ def run_llm_episode(
             print(f"  [turn {llm_turns} | t={tel['elapsed_s']:.1f}s] {turn.text.strip()[:140]}")
 
         if not turn.tool_calls:
-            # Nudge model if it answered in prose without stepping
-            turn = provider.send_user(
-                f"Simulation is still at t={tel['elapsed_s']:.1f}s / {tel['max_ticks']*0.05:.1f}s. "
-                f"Call `apply_action` if needed and call `step(ticks={step_ticks})` to advance."
-            )
+            if stateless:
+                tel, _ = mcp.call_tool("step", {"ticks": step_ticks})
+                tool_calls += 1
+                if tel["done"]:
+                    break
+                provider.reset_history()
+                turn = provider.send_user(format_stateless_prompt(scenario, seed, step_ticks, tel, action_log))
+            else:
+                turn = provider.send_user(
+                    f"Simulation is still at t={tel['elapsed_s']:.1f}s / {tel['max_ticks']*0.05:.1f}s. "
+                    f"Call `apply_action` if needed and call `step(ticks={step_ticks})` to advance."
+                )
             continue
 
         results = []
@@ -220,6 +260,11 @@ def run_llm_episode(
                 stepped_this_turn = True
             elif tc.name == "apply_action" and "telemetry" in payload:
                 tel = payload["telemetry"]
+                action_log.append(
+                    f"[t={tel['elapsed_s']:.1f}s] {tc.arguments.get('action')}("
+                    f"{tc.arguments.get('arg0')},{tc.arguments.get('arg1')}) "
+                    f"ok={payload.get('applied')}"
+                )
                 if verbose:
                     print(
                         f"    -> {tc.arguments.get('action')}({tc.arguments.get('arg0')}, "
@@ -230,9 +275,16 @@ def run_llm_episode(
         if tel["done"]:
             break
 
-        # If model forgot to call step after actions, let it decide next or send results back
-        _ = stepped_this_turn
-        turn = provider.send_tool_results(results)
+        if stateless:
+            if not stepped_this_turn:
+                tel, _ = mcp.call_tool("step", {"ticks": step_ticks})
+                tool_calls += 1
+                if tel["done"]:
+                    break
+            provider.reset_history()
+            turn = provider.send_user(format_stateless_prompt(scenario, seed, step_ticks, tel, action_log))
+        else:
+            turn = provider.send_tool_results(results)
 
     # Auto-finish any remaining ticks if max_turns was reached so replay is complete
     if not tel["done"]:
@@ -256,6 +308,8 @@ def run_llm_episode(
         "input_tokens": total_in,
         "output_tokens": total_out,
         "cached_tokens": total_cached,
+        "stateless": stateless,
+        "concise": concise or stateless,
         "wall_time_s": round(wall_s, 3),
     }
 
@@ -267,7 +321,7 @@ def main() -> int:
         required=True,
         choices=["adaptive", "gemini", "gemini-native", "grok", "qwen", "openai", "openrouter", "local", "anthropic"],
     )
-    parser.add_argument("--model", default=None, help="Model ID (e.g. gemini-2.5-flash, qwen-plus, claude-sonnet-4-20250514)")
+    parser.add_argument("--model", default=None, help="Model ID (e.g. gemini-3.5-flash-lite, claude-sonnet-4-6, grok-4.7)")
     parser.add_argument("--base-url", default=None, help="Override API base URL (e.g. DashScope CN or local llama-server)")
     parser.add_argument("--scenario", default="full_chaos", help="Scenario slug or 'all'")
     parser.add_argument("--seed", type=int, default=42)
@@ -277,6 +331,8 @@ def main() -> int:
     parser.add_argument("--out-dir", default="eval/results", help="Output directory for replays & metadata")
     parser.add_argument("--mcp-bin", default="./kvops_mcp")
     parser.add_argument("--kvops-bin", default="./kvops")
+    parser.add_argument("--stateless", action="store_true", help="O(1)-per-turn mode: send cached system+tools + compact action log + current telemetry")
+    parser.add_argument("--concise", action="store_true", help="Instruct model to emit tool calls only (zero prose) to cut output tokens ~10x")
     parser.add_argument("--skip-existing", action="store_true", help="Skip scenarios that already have a verified replay")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
@@ -321,6 +377,8 @@ def main() -> int:
                     step_ticks,
                     args.max_turns,
                     args.verbose,
+                    stateless=args.stateless,
+                    concise=args.concise,
                 )
 
             verified = verify_replay(args.kvops_bin, replay_path)
