@@ -1,11 +1,10 @@
 {"type":"header","version":1,"scenario":"agent_burst","scenario_id":1,"seed":42,"agent":"gemini-3.5-flash-lite"}
-{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":2,"arg1":0,"ok":true,"reason":"Use prefix-aware routing for P1 agent workloads sharing repo prefixes"}
-{"type":"action","tick":140,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Switch to disaggregated prefill/decode routing to eliminate prefill interference on decode TPOT"}
-{"type":"action","tick":140,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Assign node 0 as dedicated PREFILL"}
-{"type":"action","tick":140,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Assign node 1 as dedicated DECODE"}
-{"type":"action","tick":140,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Assign node 2 as dedicated DECODE"}
-{"type":"action","tick":140,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Assign node 3 as dedicated DECODE"}
-{"type":"action","tick":240,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":0,"ok":true,"reason":"Make node 1 HYBRID to help handle prefill load while maintaining decode capacity"}
-{"type":"action","tick":340,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Shed P2 batch requests to relieve VRAM pressure and prevent OOMs"}
-{"type":"action","tick":340,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Set node 1 back to dedicated DECODE"}
-{"type":"summary","ticks":1200,"score":730.51,"slo_pct":81.87,"completed":693,"dropped":22,"timed_out":2,"preemptions":27,"p95_ttft_ms":35250.0,"p95_tpot_ms":42.0,"prefix_hit_pct":60.18,"throughput_tok_s":497.47,"cost_per_1m_out_usd":5.58}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Switch to disaggregated routing for better prefill-decode isolation"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Assign node 0 as dedicated PREFILL"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Assign node 1 as dedicated DECODE"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Assign node 2 as dedicated DECODE"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Assign node 3 as dedicated DECODE"}
+{"type":"action","tick":300,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Shed P2 batch to relieve prefill bottleneck on GPU 0"}
+{"type":"action","tick":600,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":0,"ok":true,"reason":"Make GPU 1 hybrid to add prefill capacity and relieve GPU 0"}
+{"type":"action","tick":900,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":1,"ok":true,"reason":"Set GPU 1 to dedicated PREFILL to avoid hybrid prefill-decode interference"}
+{"type":"summary","ticks":1200,"score":567.25,"slo_pct":58.35,"completed":640,"dropped":23,"timed_out":175,"preemptions":590,"p95_ttft_ms":18150.0,"p95_tpot_ms":45.0,"prefix_hit_pct":57.80,"throughput_tok_s":468.58,"cost_per_1m_out_usd":5.93}

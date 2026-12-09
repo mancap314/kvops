@@ -337,13 +337,42 @@ class AnthropicProvider(BaseProvider):
             }
             for t in mcp_tools
         ]
+        if self.tool_defs:
+            self.tool_defs[-1]["cache_control"] = {"type": "ephemeral"}
+
+    def _compact_old_telemetry(self) -> None:
+        """Keep the last 4 messages verbatim; summarize older bulky telemetry tool_results."""
+        if len(self.messages) <= 6:
+            return
+        for msg in self.messages[:-4]:
+            if msg.get("role") != "user" or not isinstance(msg.get("content"), list):
+                continue
+            for block in msg["content"]:
+                if block.get("type") == "tool_result" and isinstance(block.get("content"), str) and len(block["content"]) > 350:
+                    try:
+                        d = json.loads(block["content"])
+                        tel = d.get("telemetry", d)
+                        m = tel.get("metrics", {})
+                        block["content"] = json.dumps(
+                            {
+                                "compacted": True,
+                                "tick": tel.get("tick"),
+                                "score": m.get("score"),
+                                "slo_pct": m.get("slo_pct"),
+                                "preemptions": m.get("preemptions"),
+                                "applied": d.get("applied"),
+                            }
+                        )
+                    except Exception:
+                        pass
 
     def build_payload(self) -> dict[str, Any]:
+        self._compact_old_telemetry()
         return {
             "model": self.model,
-            "max_tokens": 1024,
+            "max_tokens": 512,
             "temperature": 0.2,
-            "system": self.system_prompt,
+            "system": [{"type": "text", "text": self.system_prompt, "cache_control": {"type": "ephemeral"}}],
             "tools": self.tool_defs,
             "messages": self.messages,
         }
@@ -380,7 +409,7 @@ class AnthropicProvider(BaseProvider):
     def _call(self) -> LlmTurn:
         headers = {
             "Content-Type": "application/json",
-            "x-api-key": self.api_key,
+            "Authorization": f"Bearer {self.api_key}",
             "anthropic-version": "2023-06-01",
         }
         data, ms = _http_post_json(f"{self.base_url}/messages", headers, self.build_payload())

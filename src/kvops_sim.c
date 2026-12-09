@@ -827,9 +827,9 @@ void kvops_sim_step(KvopsSim *sim) {
                                     : eff_prefill_cap;
         if (chunk_budget < 128u) chunk_budget = 128u;
 
-        /* 6a. Execute prefill chunks (highest priority first) */
+        /* 6a. Execute prefill chunks (highest priority first; drain in-flight prefills even if switched to DECODE) */
         uint32_t prefill_used = 0u;
-        if (n->role != KVOPS_ROLE_DECODE) {
+        if (n->role != KVOPS_ROLE_DECODE || n->active_prefill_reqs > 0u) {
             for (uint8_t prio = 0u; prio <= 2u && prefill_used < chunk_budget; ++prio) {
                 for (uint32_t i = 0u; i < KVOPS_MAX_ACTIVE_REQS && prefill_used < chunk_budget; ++i) {
                     KvopsRequest *r = &sim->reqs[i];

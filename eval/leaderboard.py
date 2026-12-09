@@ -98,7 +98,7 @@ def main() -> int:
             }
         )
 
-    rows.sort(key=lambda r: r["mean_score"], reverse=True)
+    rows.sort(key=lambda r: (r["scenarios_run"] == len(SCENARIOS), r["mean_score"]), reverse=True)
 
     Path(args.out_json).write_text(json.dumps({"scenarios": SCENARIOS, "entries": rows}, indent=2) + "\n", encoding="utf-8")
 
@@ -107,8 +107,8 @@ def main() -> int:
         "",
         "Every entry below is deterministically re-simulated and verified bit-exact via `./kvops replay <trace.jsonl>`.",
         "",
-        "| Rank | Operator / Agent | Mean Score | Mean SLO | `steady_mixed` | `agent_burst` | `pd_interference` | `kv_oom_cascade` | `xid_node_death` | `full_chaos` | Verified |",
-        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|:---:|",
+        "| Rank | Operator / Agent | Coverage | Mean Score | Mean SLO | `steady_mixed` | `agent_burst` | `pd_interference` | `kv_oom_cascade` | `xid_node_death` | `full_chaos` | Verified |",
+        "|---:|---|:---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|",
     ]
 
     for idx, r in enumerate(rows, 1):
@@ -119,8 +119,9 @@ def main() -> int:
             else:
                 cells.append("—")
         vmark = "✅" if r["verified"] else "❌"
+        cov = f"{r['scenarios_run']}/{len(SCENARIOS)}"
         lines.append(
-            f"| {idx} | `{r['agent']}` | **{r['mean_score']:.1f}** | {r['mean_slo_pct']:.1f}% | "
+            f"| {idx} | `{r['agent']}` | {cov} | **{r['mean_score']:.1f}** | {r['mean_slo_pct']:.1f}% | "
             + " | ".join(cells)
             + f" | {vmark} |"
         )

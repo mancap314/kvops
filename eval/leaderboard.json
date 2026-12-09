@@ -9,88 +9,6 @@
   ],
   "entries": [
     {
-      "agent": "gemini-3.5-flash-lite",
-      "mean_score": 746.0,
-      "mean_slo_pct": 85.0,
-      "scenarios_run": 6,
-      "verified": true,
-      "total_tokens": 319409,
-      "per_scenario": {
-        "agent_burst": {
-          "score": 730.51,
-          "slo_pct": 81.87,
-          "p95_tpot_ms": 42.0,
-          "preemptions": 27,
-          "actions": 9,
-          "verified": true,
-          "replay": "eval/results/gemini-3.5-flash-lite/agent_burst_seed42.jsonl",
-          "provider": "gemini",
-          "input_tokens": 62627,
-          "output_tokens": 546
-        },
-        "full_chaos": {
-          "score": 679.25,
-          "slo_pct": 80.91,
-          "p95_tpot_ms": 35.0,
-          "preemptions": 28,
-          "actions": 12,
-          "verified": true,
-          "replay": "eval/results/gemini-3.5-flash-lite/full_chaos_seed42.jsonl",
-          "provider": "gemini",
-          "input_tokens": 64178,
-          "output_tokens": 653
-        },
-        "kv_oom_cascade": {
-          "score": 692.6,
-          "slo_pct": 73.29,
-          "p95_tpot_ms": 36.0,
-          "preemptions": 2,
-          "actions": 7,
-          "verified": true,
-          "replay": "eval/results/gemini-3.5-flash-lite/kv_oom_cascade_seed42.jsonl",
-          "provider": "gemini",
-          "input_tokens": 50837,
-          "output_tokens": 442
-        },
-        "pd_interference": {
-          "score": 786.5,
-          "slo_pct": 89.36,
-          "p95_tpot_ms": 34.0,
-          "preemptions": 2,
-          "actions": 7,
-          "verified": true,
-          "replay": "eval/results/gemini-3.5-flash-lite/pd_interference_seed42.jsonl",
-          "provider": "gemini",
-          "input_tokens": 27346,
-          "output_tokens": 424
-        },
-        "steady_mixed": {
-          "score": 858.9,
-          "slo_pct": 100.0,
-          "p95_tpot_ms": 34.0,
-          "preemptions": 0,
-          "actions": 5,
-          "verified": true,
-          "replay": "eval/results/gemini-3.5-flash-lite/steady_mixed_seed42.jsonl",
-          "provider": "gemini",
-          "input_tokens": 34745,
-          "output_tokens": 316
-        },
-        "xid_node_death": {
-          "score": 728.25,
-          "slo_pct": 84.77,
-          "p95_tpot_ms": 68.0,
-          "preemptions": 15,
-          "actions": 8,
-          "verified": true,
-          "replay": "eval/results/gemini-3.5-flash-lite/xid_node_death_seed42.jsonl",
-          "provider": "gemini",
-          "input_tokens": 76789,
-          "output_tokens": 506
-        }
-      }
-    },
-    {
       "agent": "adaptive-v2",
       "mean_score": 732.5,
       "mean_slo_pct": 81.5,
@@ -169,6 +87,88 @@
           "provider": "adaptive",
           "input_tokens": 0,
           "output_tokens": 0
+        }
+      }
+    },
+    {
+      "agent": "gemini-3.5-flash-lite",
+      "mean_score": 718.8,
+      "mean_slo_pct": 81.1,
+      "scenarios_run": 6,
+      "verified": true,
+      "total_tokens": 295174,
+      "per_scenario": {
+        "agent_burst": {
+          "score": 567.25,
+          "slo_pct": 58.35,
+          "p95_tpot_ms": 45.0,
+          "preemptions": 590,
+          "actions": 8,
+          "verified": true,
+          "replay": "eval/results/gemini-3.5-flash-lite/agent_burst_seed42.jsonl",
+          "provider": "gemini",
+          "input_tokens": 38468,
+          "output_tokens": 470
+        },
+        "full_chaos": {
+          "score": 679.25,
+          "slo_pct": 80.91,
+          "p95_tpot_ms": 35.0,
+          "preemptions": 28,
+          "actions": 12,
+          "verified": true,
+          "replay": "eval/results/gemini-3.5-flash-lite/full_chaos_seed42.jsonl",
+          "provider": "gemini",
+          "input_tokens": 64178,
+          "output_tokens": 653
+        },
+        "kv_oom_cascade": {
+          "score": 692.6,
+          "slo_pct": 73.29,
+          "p95_tpot_ms": 36.0,
+          "preemptions": 2,
+          "actions": 7,
+          "verified": true,
+          "replay": "eval/results/gemini-3.5-flash-lite/kv_oom_cascade_seed42.jsonl",
+          "provider": "gemini",
+          "input_tokens": 50837,
+          "output_tokens": 442
+        },
+        "pd_interference": {
+          "score": 786.5,
+          "slo_pct": 89.36,
+          "p95_tpot_ms": 34.0,
+          "preemptions": 2,
+          "actions": 7,
+          "verified": true,
+          "replay": "eval/results/gemini-3.5-flash-lite/pd_interference_seed42.jsonl",
+          "provider": "gemini",
+          "input_tokens": 27346,
+          "output_tokens": 424
+        },
+        "steady_mixed": {
+          "score": 858.9,
+          "slo_pct": 100.0,
+          "p95_tpot_ms": 34.0,
+          "preemptions": 0,
+          "actions": 5,
+          "verified": true,
+          "replay": "eval/results/gemini-3.5-flash-lite/steady_mixed_seed42.jsonl",
+          "provider": "gemini",
+          "input_tokens": 34745,
+          "output_tokens": 316
+        },
+        "xid_node_death": {
+          "score": 728.25,
+          "slo_pct": 84.77,
+          "p95_tpot_ms": 68.0,
+          "preemptions": 15,
+          "actions": 8,
+          "verified": true,
+          "replay": "eval/results/gemini-3.5-flash-lite/xid_node_death_seed42.jsonl",
+          "provider": "gemini",
+          "input_tokens": 76789,
+          "output_tokens": 506
         }
       }
     },
@@ -333,6 +333,28 @@
           "provider": "baseline",
           "input_tokens": 0,
           "output_tokens": 0
+        }
+      }
+    },
+    {
+      "agent": "claude-sonnet-4-6",
+      "mean_score": 821.5,
+      "mean_slo_pct": 95.2,
+      "scenarios_run": 1,
+      "verified": true,
+      "total_tokens": 1282713,
+      "per_scenario": {
+        "steady_mixed": {
+          "score": 821.45,
+          "slo_pct": 95.19,
+          "p95_tpot_ms": 34.0,
+          "preemptions": 0,
+          "actions": 36,
+          "verified": true,
+          "replay": "eval/results/claude-sonnet-4-6/steady_mixed_seed42.jsonl",
+          "provider": "anthropic",
+          "input_tokens": 1275634,
+          "output_tokens": 7079
         }
       }
     }
