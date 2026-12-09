@@ -2,9 +2,9 @@
 
 **Humans vs. AI Agents operating a live GPU serving fleet under production chaos — compiled from one zero-dependency C11 core to a `55 KB` native CLI, a `71 KB` MCP server, and a `43 KB` WebAssembly arena.**
 
-![kvops Replay Arena — Claude Sonnet 4.6 vs Gemini 3.5 Flash-Lite](assets/arena_claude_vs_gemini.png)
+![kvops C11 WebAssembly Replay Arena — Naive vs Grok 4.7 under Full Chaos](assets/kvops_demo.gif)
 
-> **Live Playable Arena & Side-by-Side Replays:** `https://mancap314.github.io/kvops/` *(auto-deployed via GitHub Actions on push to `main`)*
+> **Live Playable Arena & Side-by-Side Replays:** `https://mancap314.github.io/kvops/` *(auto-deployed via GitHub Actions on push to `main`)* · Also see [Claude Sonnet 4.6 vs. Gemini 3.5 Flash-Lite animated replay](assets/claude_vs_gemini.gif)
 
 ---
 
