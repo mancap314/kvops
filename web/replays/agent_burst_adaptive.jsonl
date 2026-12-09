@@ -1,0 +1,10 @@
+{"type":"header","version":1,"scenario":"agent_burst","scenario_id":1,"seed":42,"agent":"adaptive-v2"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Disaggregate prefill/decode pools to isolate interactive TPOT"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Assign GPU 0 -> PREFILL pool"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Assign GPU 1 -> DECODE pool"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Assign GPU 2 -> DECODE pool"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Assign GPU 3 -> DECODE pool"}
+{"type":"action","tick":160,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":1,"ok":true,"reason":"Prefill queue spike (9 reqs) -> expand PREFILL pool"}
+{"type":"action","tick":180,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode KV pressure high (max 94%) -> shed P2 batch load"}
+{"type":"action","tick":1120,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Prefill spike subsided -> return extra GPU to DECODE pool"}
+{"type":"summary","ticks":1200,"score":637.84,"slo_pct":65.59,"completed":710,"dropped":25,"timed_out":102,"preemptions":1841,"p95_ttft_ms":7200.0,"p95_tpot_ms":44.0,"prefix_hit_pct":70.99,"throughput_tok_s":505.85,"cost_per_1m_out_usd":5.49}

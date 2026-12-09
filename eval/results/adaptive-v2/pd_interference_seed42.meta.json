@@ -1,0 +1,30 @@
+{
+  "scenario": "pd_interference",
+  "seed": 42,
+  "provider": "adaptive",
+  "model": "adaptive-v2",
+  "agent": "adaptive-v2",
+  "replay_path": "eval/results/adaptive-v2/pd_interference_seed42.jsonl",
+  "metrics": {
+    "score": 646.4,
+    "slo_pct": 71.1,
+    "p95_ttft_ms": 500,
+    "p95_tpot_ms": 47,
+    "prefix_hit_pct": 32.1,
+    "throughput_tok_s": 435.9,
+    "cost_per_1m_out_usd": 6.37,
+    "completed": 553,
+    "dropped": 197,
+    "timed_out": 1,
+    "preemptions": 4,
+    "oom_events": 60,
+    "actions_taken": 11
+  },
+  "llm_turns": 0,
+  "tool_calls": 71,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "cached_tokens": 0,
+  "wall_time_s": 0.066,
+  "verified": true
+}

@@ -1,0 +1,18 @@
+{"type":"header","version":1,"scenario":"xid_node_death","scenario_id":4,"seed":42,"agent":"adaptive-v2"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Disaggregate prefill/decode pools to isolate interactive TPOT"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Assign GPU 0 -> PREFILL pool"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Assign GPU 1 -> DECODE pool"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Assign GPU 2 -> DECODE pool"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Assign GPU 3 -> DECODE pool"}
+{"type":"action","tick":240,"action":"REBOOT_NODE","action_id":7,"arg0":1,"arg1":0,"ok":true,"reason":"GPU 1 Xid crash detected -> immediate reboot"}
+{"type":"action","tick":240,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode KV pressure high (max 71%) -> shed P2 batch load"}
+{"type":"action","tick":300,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"Decode KV headroom healthy (avg 21%) -> restore P2"}
+{"type":"action","tick":560,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode KV pressure high (max 82%) -> shed P2 batch load"}
+{"type":"action","tick":640,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"Decode KV headroom healthy (avg 28%) -> restore P2"}
+{"type":"action","tick":740,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode KV pressure high (max 80%) -> shed P2 batch load"}
+{"type":"action","tick":740,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":2,"ok":true,"reason":"Rebalance KV GPU 3 (80%) -> GPU 2 (21%)"}
+{"type":"action","tick":880,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"Decode KV headroom healthy (avg 24%) -> restore P2"}
+{"type":"action","tick":1000,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode KV pressure high (max 85%) -> shed P2 batch load"}
+{"type":"action","tick":1060,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":1,"arg1":2,"ok":true,"reason":"Rebalance KV GPU 1 (82%) -> GPU 2 (31%)"}
+{"type":"action","tick":1120,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"Decode KV headroom healthy (avg 21%) -> restore P2"}
+{"type":"summary","ticks":1200,"score":849.00,"slo_pct":96.22,"completed":613,"dropped":22,"timed_out":0,"preemptions":0,"p95_ttft_ms":550.0,"p95_tpot_ms":41.0,"prefix_hit_pct":37.61,"throughput_tok_s":489.42,"cost_per_1m_out_usd":5.68}

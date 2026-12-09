@@ -1,0 +1,30 @@
+{
+  "scenario": "agent_burst",
+  "seed": 42,
+  "provider": "adaptive",
+  "model": "adaptive-v2",
+  "agent": "adaptive-v2",
+  "replay_path": "eval/results/adaptive-v2/agent_burst_seed42.jsonl",
+  "metrics": {
+    "score": 637.8,
+    "slo_pct": 65.6,
+    "p95_ttft_ms": 7200,
+    "p95_tpot_ms": 44,
+    "prefix_hit_pct": 71.0,
+    "throughput_tok_s": 505.9,
+    "cost_per_1m_out_usd": 5.49,
+    "completed": 710,
+    "dropped": 25,
+    "timed_out": 102,
+    "preemptions": 1841,
+    "oom_events": 4422,
+    "actions_taken": 8
+  },
+  "llm_turns": 0,
+  "tool_calls": 68,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "cached_tokens": 0,
+  "wall_time_s": 0.075,
+  "verified": true
+}

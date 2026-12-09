@@ -1,0 +1,258 @@
+{
+  "scenarios": [
+    "steady_mixed",
+    "agent_burst",
+    "pd_interference",
+    "kv_oom_cascade",
+    "xid_node_death",
+    "full_chaos"
+  ],
+  "entries": [
+    {
+      "agent": "adaptive-v2",
+      "mean_score": 732.5,
+      "mean_slo_pct": 81.5,
+      "scenarios_run": 6,
+      "verified": true,
+      "total_tokens": 0,
+      "per_scenario": {
+        "agent_burst": {
+          "score": 637.84,
+          "slo_pct": 65.59,
+          "p95_tpot_ms": 44.0,
+          "preemptions": 1841,
+          "actions": 8,
+          "verified": true,
+          "replay": "eval/results/adaptive-v2/agent_burst_seed42.jsonl",
+          "provider": "adaptive",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "full_chaos": {
+          "score": 714.98,
+          "slo_pct": 83.16,
+          "p95_tpot_ms": 41.0,
+          "preemptions": 38,
+          "actions": 31,
+          "verified": true,
+          "replay": "eval/results/adaptive-v2/full_chaos_seed42.jsonl",
+          "provider": "adaptive",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "kv_oom_cascade": {
+          "score": 687.81,
+          "slo_pct": 73.06,
+          "p95_tpot_ms": 35.0,
+          "preemptions": 3,
+          "actions": 14,
+          "verified": true,
+          "replay": "eval/results/adaptive-v2/kv_oom_cascade_seed42.jsonl",
+          "provider": "adaptive",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "pd_interference": {
+          "score": 646.36,
+          "slo_pct": 71.11,
+          "p95_tpot_ms": 47.0,
+          "preemptions": 4,
+          "actions": 11,
+          "verified": true,
+          "replay": "eval/results/adaptive-v2/pd_interference_seed42.jsonl",
+          "provider": "adaptive",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "steady_mixed": {
+          "score": 858.9,
+          "slo_pct": 100.0,
+          "p95_tpot_ms": 34.0,
+          "preemptions": 0,
+          "actions": 5,
+          "verified": true,
+          "replay": "eval/results/adaptive-v2/steady_mixed_seed42.jsonl",
+          "provider": "adaptive",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "xid_node_death": {
+          "score": 849.0,
+          "slo_pct": 96.22,
+          "p95_tpot_ms": 41.0,
+          "preemptions": 0,
+          "actions": 16,
+          "verified": true,
+          "replay": "eval/results/adaptive-v2/xid_node_death_seed42.jsonl",
+          "provider": "adaptive",
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "agent": "heuristic-v1",
+      "mean_score": 679.4,
+      "mean_slo_pct": 73.7,
+      "scenarios_run": 6,
+      "verified": true,
+      "total_tokens": 0,
+      "per_scenario": {
+        "agent_burst": {
+          "score": 434.53,
+          "slo_pct": 35.77,
+          "p95_tpot_ms": 111.0,
+          "preemptions": 667,
+          "actions": 8,
+          "verified": true,
+          "replay": "eval/results/heuristic-v1/agent_burst_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "full_chaos": {
+          "score": 723.19,
+          "slo_pct": 85.49,
+          "p95_tpot_ms": 40.0,
+          "preemptions": 90,
+          "actions": 36,
+          "verified": true,
+          "replay": "eval/results/heuristic-v1/full_chaos_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "kv_oom_cascade": {
+          "score": 402.48,
+          "slo_pct": 34.19,
+          "p95_tpot_ms": 93.0,
+          "preemptions": 912,
+          "actions": 15,
+          "verified": true,
+          "replay": "eval/results/heuristic-v1/kv_oom_cascade_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "pd_interference": {
+          "score": 831.1,
+          "slo_pct": 94.89,
+          "p95_tpot_ms": 34.0,
+          "preemptions": 0,
+          "actions": 12,
+          "verified": true,
+          "replay": "eval/results/heuristic-v1/pd_interference_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "steady_mixed": {
+          "score": 868.93,
+          "slo_pct": 100.0,
+          "p95_tpot_ms": 44.0,
+          "preemptions": 0,
+          "actions": 5,
+          "verified": true,
+          "replay": "eval/results/heuristic-v1/steady_mixed_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "xid_node_death": {
+          "score": 816.28,
+          "slo_pct": 91.71,
+          "p95_tpot_ms": 59.0,
+          "preemptions": 4,
+          "actions": 19,
+          "verified": true,
+          "replay": "eval/results/heuristic-v1/xid_node_death_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "agent": "naive-baseline",
+      "mean_score": 321.9,
+      "mean_slo_pct": 32.3,
+      "scenarios_run": 6,
+      "verified": true,
+      "total_tokens": 0,
+      "per_scenario": {
+        "agent_burst": {
+          "score": 192.85,
+          "slo_pct": 13.15,
+          "p95_tpot_ms": 610.0,
+          "preemptions": 1414,
+          "actions": 0,
+          "verified": true,
+          "replay": "eval/results/naive-baseline/agent_burst_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "full_chaos": {
+          "score": 202.22,
+          "slo_pct": 18.92,
+          "p95_tpot_ms": 614.0,
+          "preemptions": 2410,
+          "actions": 0,
+          "verified": true,
+          "replay": "eval/results/naive-baseline/full_chaos_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "kv_oom_cascade": {
+          "score": 98.03,
+          "slo_pct": 4.02,
+          "p95_tpot_ms": 613.0,
+          "preemptions": 1966,
+          "actions": 0,
+          "verified": true,
+          "replay": "eval/results/naive-baseline/kv_oom_cascade_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "pd_interference": {
+          "score": 192.88,
+          "slo_pct": 13.9,
+          "p95_tpot_ms": 612.0,
+          "preemptions": 2268,
+          "actions": 0,
+          "verified": true,
+          "replay": "eval/results/naive-baseline/pd_interference_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "steady_mixed": {
+          "score": 858.0,
+          "slo_pct": 100.0,
+          "p95_tpot_ms": 42.0,
+          "preemptions": 0,
+          "actions": 0,
+          "verified": true,
+          "replay": "eval/results/naive-baseline/steady_mixed_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "xid_node_death": {
+          "score": 387.46,
+          "slo_pct": 43.54,
+          "p95_tpot_ms": 608.0,
+          "preemptions": 1248,
+          "actions": 0,
+          "verified": true,
+          "replay": "eval/results/naive-baseline/xid_node_death_seed42.jsonl",
+          "provider": "baseline",
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  ]
+}

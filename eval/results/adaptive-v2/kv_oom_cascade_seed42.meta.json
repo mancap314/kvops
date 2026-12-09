@@ -1,0 +1,30 @@
+{
+  "scenario": "kv_oom_cascade",
+  "seed": 42,
+  "provider": "adaptive",
+  "model": "adaptive-v2",
+  "agent": "adaptive-v2",
+  "replay_path": "eval/results/adaptive-v2/kv_oom_cascade_seed42.jsonl",
+  "metrics": {
+    "score": 687.8,
+    "slo_pct": 73.1,
+    "p95_ttft_ms": 650,
+    "p95_tpot_ms": 35,
+    "prefix_hit_pct": 44.2,
+    "throughput_tok_s": 465.3,
+    "cost_per_1m_out_usd": 5.97,
+    "completed": 626,
+    "dropped": 224,
+    "timed_out": 0,
+    "preemptions": 3,
+    "oom_events": 3,
+    "actions_taken": 14
+  },
+  "llm_turns": 0,
+  "tool_calls": 74,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "cached_tokens": 0,
+  "wall_time_s": 0.081,
+  "verified": true
+}

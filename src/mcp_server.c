@@ -83,6 +83,16 @@ static bool parse_arg_value(KvopsActionType type, int which, const char *val, in
         if (str_ieq(s, "SHED_P2"))   { *out = KVOPS_SHED_BATCH_P2; return true; }
         if (str_ieq(s, "CHAT_ONLY")) { *out = KVOPS_SHED_ONLY_CHAT; return true; }
     }
+
+    /* Fallback: parse numeric strings (e.g. "1", "768") from strict JSON-Schema callers */
+    if (s[0] != '\0') {
+        char *end = NULL;
+        long long v = strtoll(s, &end, 10);
+        if (end && *end == '\0') {
+            *out = (int32_t)v;
+            return true;
+        }
+    }
     return false;
 }
 

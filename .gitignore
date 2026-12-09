@@ -10,8 +10,11 @@ kvops_mcp
 web/kvops_wasm.js
 web/kvops_wasm.wasm
 
-# Editor / OS
+# Editor / OS / Python
 .DS_Store
 *.swp
 .vscode/
 compile_commands.json
+__pycache__/
+*.pyc
+

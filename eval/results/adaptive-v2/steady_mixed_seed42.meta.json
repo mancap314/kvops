@@ -1,0 +1,30 @@
+{
+  "scenario": "steady_mixed",
+  "seed": 42,
+  "provider": "adaptive",
+  "model": "adaptive-v2",
+  "agent": "adaptive-v2",
+  "replay_path": "eval/results/adaptive-v2/steady_mixed_seed42.jsonl",
+  "metrics": {
+    "score": 858.9,
+    "slo_pct": 100.0,
+    "p95_ttft_ms": 350,
+    "p95_tpot_ms": 34,
+    "prefix_hit_pct": 38.0,
+    "throughput_tok_s": 435.4,
+    "cost_per_1m_out_usd": 6.38,
+    "completed": 538,
+    "dropped": 0,
+    "timed_out": 0,
+    "preemptions": 0,
+    "oom_events": 0,
+    "actions_taken": 5
+  },
+  "llm_turns": 0,
+  "tool_calls": 65,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "cached_tokens": 0,
+  "wall_time_s": 0.035,
+  "verified": true
+}

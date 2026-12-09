@@ -1,0 +1,16 @@
+{"type":"header","version":1,"scenario":"kv_oom_cascade","scenario_id":3,"seed":42,"agent":"adaptive-v2"}
+{"type":"action","tick":0,"action":"SET_ROUTER","action_id":1,"arg0":3,"arg1":0,"ok":true,"reason":"Disaggregate prefill/decode pools to isolate interactive TPOT"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":0,"arg1":1,"ok":true,"reason":"Assign GPU 0 -> PREFILL pool"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":1,"arg1":2,"ok":true,"reason":"Assign GPU 1 -> DECODE pool"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":2,"arg1":2,"ok":true,"reason":"Assign GPU 2 -> DECODE pool"}
+{"type":"action","tick":0,"action":"SET_NODE_ROLE","action_id":2,"arg0":3,"arg1":2,"ok":true,"reason":"Assign GPU 3 -> DECODE pool"}
+{"type":"action","tick":0,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Tight VRAM (128 blk/GPU) -> proactively shed P2 batch"}
+{"type":"action","tick":20,"action":"SET_LOAD_SHED","action_id":4,"arg0":0,"arg1":0,"ok":true,"reason":"Decode KV headroom healthy (avg 20%) -> restore P2"}
+{"type":"action","tick":100,"action":"SET_LOAD_SHED","action_id":4,"arg0":1,"arg1":0,"ok":true,"reason":"Decode KV pressure high (max 70%) -> shed P2 batch load"}
+{"type":"action","tick":120,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":1,"arg1":3,"ok":true,"reason":"Rebalance KV GPU 1 (76%) -> GPU 3 (32%)"}
+{"type":"action","tick":500,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":3,"ok":true,"reason":"Rebalance KV GPU 2 (86%) -> GPU 3 (36%)"}
+{"type":"action","tick":760,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":3,"arg1":2,"ok":true,"reason":"Rebalance KV GPU 3 (74%) -> GPU 2 (33%)"}
+{"type":"action","tick":780,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":1,"arg1":2,"ok":true,"reason":"Rebalance KV GPU 1 (73%) -> GPU 2 (41%)"}
+{"type":"action","tick":940,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":2,"arg1":1,"ok":true,"reason":"Rebalance KV GPU 2 (80%) -> GPU 1 (12%)"}
+{"type":"action","tick":1020,"action":"MIGRATE_HEAVIEST","action_id":6,"arg0":1,"arg1":3,"ok":true,"reason":"Rebalance KV GPU 1 (79%) -> GPU 3 (27%)"}
+{"type":"summary","ticks":1200,"score":687.81,"slo_pct":73.06,"completed":626,"dropped":224,"timed_out":0,"preemptions":3,"p95_ttft_ms":650.0,"p95_tpot_ms":35.0,"prefix_hit_pct":44.17,"throughput_tok_s":465.32,"cost_per_1m_out_usd":5.97}

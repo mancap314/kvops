@@ -1,0 +1,2 @@
+{"type":"header","version":1,"scenario":"full_chaos","scenario_id":5,"seed":42,"agent":"naive-baseline"}
+{"type":"summary","ticks":1600,"score":202.22,"slo_pct":18.92,"completed":398,"dropped":112,"timed_out":362,"preemptions":2410,"p95_ttft_ms":900.0,"p95_tpot_ms":614.0,"prefix_hit_pct":20.26,"throughput_tok_s":318.46,"cost_per_1m_out_usd":13.08}

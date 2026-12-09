@@ -148,11 +148,12 @@
         <div class="control-group">
           <span class="control-label">Matchup</span>
           <select id="arena-matchup">
-            <option value="pd_interference">pd_interference — Naive vs Heuristic</option>
-            <option value="full_chaos" selected>full_chaos — Naive vs Heuristic</option>
-            <option value="xid_node_death">xid_node_death — Naive vs Heuristic</option>
-            <option value="kv_oom_cascade">kv_oom_cascade — Naive vs Heuristic</option>
-            <option value="agent_burst">agent_burst — Naive vs Heuristic</option>
+            <option value="full_chaos:naive:heuristic" selected>full_chaos — Naive vs Heuristic</option>
+            <option value="kv_oom_cascade:heuristic:adaptive">kv_oom_cascade — Heuristic vs Adaptive-v2</option>
+            <option value="kv_oom_cascade:naive:adaptive">kv_oom_cascade — Naive vs Adaptive-v2</option>
+            <option value="agent_burst:naive:adaptive">agent_burst — Naive vs Adaptive-v2</option>
+            <option value="pd_interference:naive:heuristic">pd_interference — Naive vs Heuristic</option>
+            <option value="xid_node_death:naive:adaptive">xid_node_death — Naive vs Adaptive-v2</option>
           </select>
           <label class="btn btn-sm" style="cursor:pointer;">
             Load Left .jsonl

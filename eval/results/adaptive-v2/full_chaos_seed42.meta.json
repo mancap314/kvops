@@ -1,0 +1,30 @@
+{
+  "scenario": "full_chaos",
+  "seed": 42,
+  "provider": "adaptive",
+  "model": "adaptive-v2",
+  "agent": "adaptive-v2",
+  "replay_path": "eval/results/adaptive-v2/full_chaos_seed42.jsonl",
+  "metrics": {
+    "score": 715.0,
+    "slo_pct": 83.2,
+    "p95_ttft_ms": 450,
+    "p95_tpot_ms": 41,
+    "prefix_hit_pct": 57.3,
+    "throughput_tok_s": 632.3,
+    "cost_per_1m_out_usd": 6.59,
+    "completed": 1141,
+    "dropped": 219,
+    "timed_out": 0,
+    "preemptions": 38,
+    "oom_events": 48,
+    "actions_taken": 31
+  },
+  "llm_turns": 0,
+  "tool_calls": 111,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "cached_tokens": 0,
+  "wall_time_s": 0.167,
+  "verified": true
+}

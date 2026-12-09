@@ -426,13 +426,17 @@
    * Replay Arena (Side-by-Side Slot 0 vs Slot 1)
    * ---------------------------------------------------------------------- */
 
-  async function loadBuiltinMatchup(slug) {
+  async function loadBuiltinMatchup(spec) {
     arena.running = false;
     $("btn-arena-play").textContent = "Play";
+    const parts = spec.split(":");
+    const slug = parts[0];
+    const leftKey = parts[1] || "naive";
+    const rightKey = parts[2] || "heuristic";
     try {
       const [rL, rR] = await Promise.all([
-        fetch(`replays/${slug}_naive.jsonl`).then((r) => r.text()),
-        fetch(`replays/${slug}_heuristic.jsonl`).then((r) => r.text()),
+        fetch(`replays/${slug}_${leftKey}.jsonl`).then((r) => r.text()),
+        fetch(`replays/${slug}_${rightKey}.jsonl`).then((r) => r.text()),
       ]);
       arena.left = parseJsonlReplay(rL);
       arena.right = parseJsonlReplay(rR);
