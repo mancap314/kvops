@@ -1,30 +1,51 @@
+#include "kvops_replay.h"
 #include "kvops_scenarios.h"
 #include "kvops_sim.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
+static void apply_and_record(KvopsSim *sim,
+                             KvopsReplayWriter *rw,
+                             KvopsAction act,
+                             const char *reason) {
+    bool ok = kvops_sim_apply_action(sim, act);
+    if (rw && rw->active) {
+        kvops_replay_writer_record(rw, sim->tick, act, ok, reason);
+    }
+}
+
 /* Simple built-in heuristic operator baseline (so AI agents have a target to beat) */
-static void heuristic_operator_step(KvopsSim *sim) {
+static void heuristic_operator_step(KvopsSim *sim, KvopsReplayWriter *rw) {
     /* On tick 1, switch to prefix-aware or disaggregated routing */
     if (sim->tick == 1u) {
         if (sim->scenario_id == KVOPS_SCEN_PD_INTERFERE ||
             sim->scenario_id == KVOPS_SCEN_FULL_CHAOS) {
-            kvops_sim_apply_action(sim, (KvopsAction){KVOPS_ACT_SET_ROUTER, KVOPS_ROUTER_DISAGGREGATED, 0});
-            /* Assign first 1-2 GPUs as PREFILL, rest as DECODE */
+            apply_and_record(sim, rw,
+                             (KvopsAction){KVOPS_ACT_SET_ROUTER, KVOPS_ROUTER_DISAGGREGATED, 0},
+                             "Enable disaggregated P/D routing to eliminate decode jitter");
             uint32_t prefill_nodes = (sim->num_nodes >= 6u) ? 2u : 1u;
             for (uint32_t i = 0u; i < prefill_nodes; ++i) {
-                kvops_sim_apply_action(sim, (KvopsAction){KVOPS_ACT_SET_NODE_ROLE, (int32_t)i, KVOPS_ROLE_PREFILL});
+                apply_and_record(sim, rw,
+                                 (KvopsAction){KVOPS_ACT_SET_NODE_ROLE, (int32_t)i, KVOPS_ROLE_PREFILL},
+                                 "Dedicate GPU to prefill pool");
             }
             for (uint32_t i = prefill_nodes; i < sim->num_nodes; ++i) {
-                kvops_sim_apply_action(sim, (KvopsAction){KVOPS_ACT_SET_NODE_ROLE, (int32_t)i, KVOPS_ROLE_DECODE});
+                apply_and_record(sim, rw,
+                                 (KvopsAction){KVOPS_ACT_SET_NODE_ROLE, (int32_t)i, KVOPS_ROLE_DECODE},
+                                 "Dedicate GPU to decode pool");
             }
         } else {
-            kvops_sim_apply_action(sim, (KvopsAction){KVOPS_ACT_SET_ROUTER, KVOPS_ROUTER_PREFIX_AWARE, 0});
+            apply_and_record(sim, rw,
+                             (KvopsAction){KVOPS_ACT_SET_ROUTER, KVOPS_ROUTER_PREFIX_AWARE, 0},
+                             "Switch to prefix-aware routing for shared context hits");
             for (uint32_t i = 0u; i < sim->num_nodes; ++i) {
-                kvops_sim_apply_action(sim, (KvopsAction){KVOPS_ACT_SET_BATCH_CAP, (int32_t)i, 768});
+                apply_and_record(sim, rw,
+                                 (KvopsAction){KVOPS_ACT_SET_BATCH_CAP, (int32_t)i, 768},
+                                 "Cap prefill chunk to 768 tok to protect interactive TPOT");
             }
         }
         return;
@@ -44,7 +65,9 @@ static void heuristic_operator_step(KvopsSim *sim) {
     for (uint32_t i = 0u; i < sim->num_nodes; ++i) {
         const KvopsGpuNode *n = &sim->nodes[i];
         if (n->state == KVOPS_NODE_CRASHED) {
-            kvops_sim_apply_action(sim, (KvopsAction){KVOPS_ACT_REBOOT_NODE, (int32_t)i, 0});
+            apply_and_record(sim, rw,
+                             (KvopsAction){KVOPS_ACT_REBOOT_NODE, (int32_t)i, 0},
+                             "Xid crash detected -> trigger GPU reboot");
             continue;
         }
         if (n->state == KVOPS_NODE_REBOOTING) continue;
@@ -67,15 +90,21 @@ static void heuristic_operator_step(KvopsSim *sim) {
     float cluster_headroom = (total_sum > 0u) ? ((float)free_sum / (float)total_sum) : 1.0f;
     if (cluster_headroom < 0.22f || hot_nodes >= 2u) {
         if (sim->shed_policy == KVOPS_SHED_NONE) {
-            kvops_sim_apply_action(sim, (KvopsAction){KVOPS_ACT_SET_LOAD_SHED, KVOPS_SHED_BATCH_P2, 0});
+            apply_and_record(sim, rw,
+                             (KvopsAction){KVOPS_ACT_SET_LOAD_SHED, KVOPS_SHED_BATCH_P2, 0},
+                             "VRAM headroom critical -> shed P2 batch load");
         }
     } else if (cluster_headroom > 0.48f && sim->shed_policy != KVOPS_SHED_NONE) {
-        kvops_sim_apply_action(sim, (KvopsAction){KVOPS_ACT_SET_LOAD_SHED, KVOPS_SHED_NONE, 0});
+        apply_and_record(sim, rw,
+                         (KvopsAction){KVOPS_ACT_SET_LOAD_SHED, KVOPS_SHED_NONE, 0},
+                         "VRAM headroom recovered -> restore P2 admission");
     }
 
     if (most_loaded >= 0 && least_loaded >= 0 && most_loaded != least_loaded &&
         max_active_ratio > 0.82f && min_active_ratio < 0.45f) {
-        kvops_sim_apply_action(sim, (KvopsAction){KVOPS_ACT_MIGRATE_HEAVIEST, most_loaded, least_loaded});
+        apply_and_record(sim, rw,
+                         (KvopsAction){KVOPS_ACT_MIGRATE_HEAVIEST, most_loaded, least_loaded},
+                         "Rebalance KV pressure by migrating heaviest active sequence");
     }
 }
 
@@ -167,7 +196,7 @@ static void cmd_bench(uint64_t seed) {
         kvops_sim_init(&heur, s, seed);
         while (!heur.done) {
             kvops_sim_step(&heur);
-            heuristic_operator_step(&heur);
+            heuristic_operator_step(&heur, NULL);
         }
         total_ticks += heur.tick;
         print_summary(&heur, "heuristic");
@@ -183,10 +212,44 @@ static void cmd_bench(uint64_t seed) {
            (elapsed_s > 0.0) ? ((double)total_ticks / elapsed_s) : 0.0);
 }
 
+static int cmd_replay(const char *path) {
+    KvopsReplayData *data = (KvopsReplayData *)malloc(sizeof(*data));
+    if (!data) return 1;
+    if (!kvops_replay_load(path, data)) {
+        fprintf(stderr, "Failed to load replay: %s\n", path);
+        free(data);
+        return 1;
+    }
+
+    KvopsSim sim;
+    kvops_replay_execute(data, &sim);
+    printf("Replayed %s (agent=%s, actions=%u)\n",
+           path, data->agent_name, data->entry_count);
+    print_detailed(&sim);
+
+    int rc = 0;
+    if (data->has_expected_score) {
+        float diff = fabsf(sim.metrics.composite_score - data->expected_score);
+        if (diff > 0.05f || sim.metrics.total_completed != data->expected_completed) {
+            fprintf(stderr,
+                    "[MISMATCH] Expected score=%.2f (completed=%u), got score=%.2f (completed=%u)\n",
+                    (double)data->expected_score, data->expected_completed,
+                    (double)sim.metrics.composite_score, sim.metrics.total_completed);
+            rc = 2;
+        } else {
+            printf("[VERIFIED] Deterministic replay matches recorded summary (score=%.2f, completed=%u)\n",
+                   (double)sim.metrics.composite_score, sim.metrics.total_completed);
+        }
+    }
+    free(data);
+    return rc;
+}
+
 static void print_usage(const char *prog) {
     printf("Usage:\n");
     printf("  %s list\n", prog);
-    printf("  %s run <scenario_slug|id> [--policy naive|heuristic] [--seed N]\n", prog);
+    printf("  %s run <scenario_slug|id> [--policy naive|heuristic] [--seed N] [--save-replay FILE]\n", prog);
+    printf("  %s replay <replay.jsonl>\n", prog);
     printf("  %s bench [--seed N]\n", prog);
 }
 
@@ -212,6 +275,10 @@ int main(int argc, char **argv) {
         return 0;
     }
 
+    if (strcmp(argv[1], "replay") == 0 && argc >= 3) {
+        return cmd_replay(argv[2]);
+    }
+
     if (strcmp(argv[1], "run") == 0 && argc >= 3) {
         int32_t scen = kvops_scenario_find_by_slug(argv[2]);
         if (scen < 0) {
@@ -226,20 +293,37 @@ int main(int argc, char **argv) {
         }
         bool use_heuristic = false;
         uint64_t seed = 42u;
+        const char *replay_path = NULL;
         for (int i = 3; i < argc; ++i) {
             if (strcmp(argv[i], "--policy") == 0 && i + 1 < argc) {
                 const char *p = argv[++i];
                 use_heuristic = (strcmp(p, "heuristic") == 0);
             } else if (strcmp(argv[i], "--seed") == 0 && i + 1 < argc) {
                 seed = strtoull(argv[++i], NULL, 10);
+            } else if (strcmp(argv[i], "--save-replay") == 0 && i + 1 < argc) {
+                replay_path = argv[++i];
             }
         }
 
         KvopsSim sim;
+        KvopsReplayWriter rw;
+        memset(&rw, 0, sizeof(rw));
         kvops_sim_init(&sim, scen, seed);
+        if (replay_path) {
+            if (!kvops_replay_writer_open(&rw, replay_path, &sim,
+                                          use_heuristic ? "heuristic-v1" : "naive-baseline")) {
+                fprintf(stderr, "Failed to open replay path: %s\n", replay_path);
+                return 1;
+            }
+        }
+
         while (!sim.done) {
             kvops_sim_step(&sim);
-            if (use_heuristic) heuristic_operator_step(&sim);
+            if (use_heuristic) heuristic_operator_step(&sim, &rw);
+        }
+        if (rw.active) {
+            kvops_replay_writer_close(&rw, &sim);
+            printf("Saved replay to %s (%u actions)\n", replay_path, rw.action_count);
         }
         print_detailed(&sim);
         return 0;
